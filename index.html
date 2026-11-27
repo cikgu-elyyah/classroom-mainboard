@@ -1,0 +1,3287 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+  <meta charset="UTF-8" />
+  <meta name="viewport" content="width=device-width, initial-scale=1.0, maximum-scale=1.0, user-scalable=no" />
+  <title>Classroom Safari — Interactive Class Management Dashboard</title>
+
+  <!-- Tailwind CSS CDN -->
+  <script src="https://cdn.tailwindcss.com"></script>
+
+  <!-- Google Fonts: Inter & Nunito for high-legibility classroom display -->
+  <link rel="preconnect" href="https://fonts.googleapis.com" />
+  <link rel="preconnect" href="https://fonts.gstatic.com" crossorigin />
+  <link href="https://fonts.googleapis.com/css2?family=Inter:wght@400;500;600;700;800&family=Nunito:wght@700;800;900&display=swap" rel="stylesheet" />
+
+  <style>
+    :root {
+      --font-sans: 'Inter', system-ui, -apple-system, sans-serif;
+      --font-display: 'Nunito', 'Inter', system-ui, sans-serif;
+    }
+
+    * {
+      box-sizing: border-box;
+      -webkit-tap-highlight-color: transparent;
+    }
+
+    html, body {
+      margin: 0;
+      padding: 0;
+      width: 100%;
+      height: 100%;
+      overflow: hidden;
+      font-family: var(--font-sans);
+      user-select: none;
+      background-color: #7dd3fc;
+    }
+
+    .font-display {
+      font-family: var(--font-display);
+    }
+
+    /* =========================================
+       SCENIC HABITAT AMBIENT ANIMATIONS
+       ========================================= */
+    @keyframes driftSlow {
+      0%, 100% { transform: translateX(-6%); }
+      50% { transform: translateX(6%); }
+    }
+
+    @keyframes driftReverse {
+      0%, 100% { transform: translateX(5%); }
+      50% { transform: translateX(-5%); }
+    }
+
+    @keyframes sunSpin {
+      from { transform: rotate(0deg); }
+      to { transform: rotate(360deg); }
+    }
+
+    @keyframes gentleSway {
+      0%, 100% { transform: rotate(-1.8deg); }
+      50% { transform: rotate(1.8deg); }
+    }
+
+    @keyframes bubbleRise {
+      0% { transform: translateY(0) translateX(0); opacity: 0; }
+      15% { opacity: 0.7; }
+      85% { opacity: 0.55; }
+      100% { transform: translateY(-340px) translateX(14px); opacity: 0; }
+    }
+
+    @keyframes rayPulse {
+      0%, 100% { opacity: 0.16; }
+      50% { opacity: 0.32; }
+    }
+
+    @keyframes waterShimmer {
+      0%, 100% { transform: scaleX(0.94); opacity: 0.45; }
+      50% { transform: scaleX(1.06); opacity: 0.85; }
+    }
+
+    @keyframes mistDrift {
+      0%, 100% { transform: translateX(-3%); opacity: 0.28; }
+      50% { transform: translateX(3%); opacity: 0.48; }
+    }
+
+    .anim-drift-slow { animation: driftSlow 34s ease-in-out infinite; }
+    .anim-drift-med { animation: driftReverse 25s ease-in-out infinite; }
+    .anim-sun-spin { animation: sunSpin 60s linear infinite; transform-box: fill-box; transform-origin: center; }
+    .anim-sway { animation: gentleSway 5.5s ease-in-out infinite; transform-box: fill-box; transform-origin: bottom center; }
+    .anim-bubble { animation: bubbleRise 7.5s ease-in infinite; }
+    .anim-ray { animation: rayPulse 6s ease-in-out infinite; }
+    .anim-shimmer { animation: waterShimmer 4.2s ease-in-out infinite; transform-box: fill-box; transform-origin: center; }
+    .anim-mist { animation: mistDrift 18s ease-in-out infinite; }
+
+    /* =========================================
+       SHY SAFARI ANIMAL ANIMATIONS
+       ========================================= */
+    @keyframes animalPopIn {
+      0% { opacity: 0; transform: translateX(-50%) translateY(36px) scale(0.5); }
+      65% { opacity: 1; transform: translateX(-50%) translateY(-6px) scale(1.05); }
+      100% { opacity: 1; transform: translateX(-50%) translateY(0) scale(1); }
+    }
+
+    @keyframes animalSwimIn {
+      0% { opacity: 0; transform: translateX(-110%) translateY(12px) scale(0.65); }
+      70% { opacity: 1; transform: translateX(-46%) translateY(-4px) scale(1.03); }
+      100% { opacity: 1; transform: translateX(-50%) translateY(0) scale(1); }
+    }
+
+    @keyframes animalIdleBob {
+      0%, 100% { transform: translateY(0) rotate(0deg); }
+      50% { transform: translateY(-5px) rotate(1deg); }
+    }
+
+    @keyframes animalSwimIdle {
+      0%, 100% { transform: translate(0, 0) rotate(-1deg); }
+      50% { transform: translate(6px, -6px) rotate(1.5deg); }
+    }
+
+    @keyframes animalBlink {
+      0%, 92%, 100% { transform: scaleY(1); }
+      96% { transform: scaleY(0.1); }
+    }
+
+    @keyframes animalStartleExit {
+      0% { transform: translateX(-50%) translateY(0) scale(1); opacity: 1; }
+      22% { transform: translateX(-50%) translateY(-16px) scale(1.08) rotate(-5deg); opacity: 1; }
+      100% { transform: translateX(45%) translateY(20px) scale(0.35) rotate(12deg); opacity: 0; }
+    }
+
+    .safari-animal-wrap {
+      position: absolute;
+      transform-origin: bottom center;
+      pointer-events: auto;
+      cursor: pointer;
+      transition: filter 0.22s ease;
+    }
+
+    .safari-animal-wrap:hover {
+      filter: drop-shadow(0 0 14px rgba(255, 255, 255, 0.85)) drop-shadow(0 8px 14px rgba(0, 0, 0, 0.25));
+      z-index: 9;
+    }
+
+    .safari-animal-wrap:hover .animal-inner {
+      transform: scale(1.08);
+    }
+
+    .animal-inner {
+      width: 100%;
+      height: 100%;
+      transition: transform 0.2s ease;
+    }
+
+    .animal-enter-land { animation: animalPopIn 0.75s cubic-bezier(0.34, 1.56, 0.64, 1) forwards; }
+    .animal-enter-swim { animation: animalSwimIn 0.9s cubic-bezier(0.22, 1, 0.36, 1) forwards; }
+    .animal-idle-land { animation: animalIdleBob 3.6s ease-in-out infinite; }
+    .animal-idle-swim { animation: animalSwimIdle 4.2s ease-in-out infinite; }
+    .animal-startled { animation: animalStartleExit 0.85s ease-in forwards !important; }
+
+    .animal-eye {
+      transform-box: fill-box;
+      transform-origin: center;
+      animation: animalBlink 4.5s infinite;
+    }
+
+    .startle-bubble {
+      position: absolute;
+      top: -28px;
+      left: 50%;
+      transform: translateX(-50%);
+      background: #ef4444;
+      color: #ffffff;
+      font-family: var(--font-display);
+      font-weight: 900;
+      font-size: 16px;
+      width: 28px;
+      height: 28px;
+      border-radius: 9999px;
+      display: flex;
+      align-items: center;
+      justify-content: center;
+      box-shadow: 0 4px 10px rgba(239, 68, 68, 0.45);
+      border: 2px solid #fff;
+      z-index: 10;
+    }
+
+    @keyframes ultraGlowPulse {
+      0%, 100% { filter: drop-shadow(0 0 12px rgba(251, 191, 36, 0.85)) drop-shadow(0 0 24px rgba(245, 158, 11, 0.45)); }
+      50% { filter: drop-shadow(0 0 20px rgba(253, 224, 71, 1)) drop-shadow(0 0 36px rgba(245, 158, 11, 0.75)); }
+    }
+
+    @keyframes sparkleFloat {
+      0%, 100% { transform: scale(0.5) rotate(0deg); opacity: 0.25; }
+      50% { transform: scale(1.25) rotate(20deg); opacity: 1; }
+    }
+
+    .ultra-rare-animal {
+      animation: ultraGlowPulse 2.4s ease-in-out infinite;
+    }
+
+    .ultra-sparkle {
+      position: absolute;
+      pointer-events: none;
+      font-size: 16px;
+      animation: sparkleFloat 1.8s ease-in-out infinite;
+      z-index: 12;
+    }
+
+    /* =========================================
+       FROSTED GLASS WIDGET SYSTEM
+       ========================================= */
+    .widget-window {
+      position: absolute;
+      background: rgba(255, 255, 255, 0.88);
+      backdrop-filter: blur(16px);
+      -webkit-backdrop-filter: blur(16px);
+      border: 1px solid rgba(255, 255, 255, 0.78);
+      border-radius: 1.25rem;
+      box-shadow: 0 14px 36px -6px rgba(15, 23, 42, 0.2), 0 4px 12px -2px rgba(15, 23, 42, 0.08);
+      display: flex;
+      flex-direction: column;
+      overflow: hidden;
+      transition: opacity 0.35s ease, transform 0.35s cubic-bezier(0.22, 1, 0.36, 1), box-shadow 0.2s ease;
+    }
+
+    .widget-window.is-dragging {
+      box-shadow: 0 24px 48px -8px rgba(15, 23, 42, 0.3);
+      transition: box-shadow 0.15s ease;
+    }
+
+    .widget-header {
+      cursor: grab;
+      touch-action: none;
+    }
+
+    .widget-header:active {
+      cursor: grabbing;
+    }
+
+    /* Work Mode hides all widgets except Notes & hides bottom dock */
+    body.work-mode .widget-window:not(#widget-text),
+    body.work-mode #bottom-dock-container {
+      opacity: 0 !important;
+      pointer-events: none !important;
+      transform: scale(0.96) translateY(10px);
+    }
+
+    /* Peek at Habitat mode hides widgets & dock cleanly */
+    body.peek-mode .widget-window,
+    body.peek-mode #bottom-dock-container {
+      opacity: 0 !important;
+      pointer-events: none !important;
+      transform: scale(0.96) translateY(10px);
+    }
+
+    /* Loud noise screen border ripple */
+    #noise-ripple-overlay {
+      pointer-events: none;
+      box-shadow: inset 0 0 0 0 rgba(239, 68, 68, 0);
+      transition: box-shadow 0.25s ease;
+    }
+
+    #noise-ripple-overlay.is-loud {
+      box-shadow: inset 0 0 58px 10px rgba(239, 68, 68, 0.44);
+    }
+
+    /* Custom Range Sliders */
+    input[type="range"].safari-range {
+      -webkit-appearance: none;
+      appearance: none;
+      height: 8px;
+      border-radius: 999px;
+      background: #e2e8f0;
+      outline: none;
+    }
+
+    input[type="range"].safari-range::-webkit-slider-thumb {
+      -webkit-appearance: none;
+      appearance: none;
+      width: 18px;
+      height: 18px;
+      border-radius: 50%;
+      background: #0f172a;
+      border: 2px solid #ffffff;
+      box-shadow: 0 2px 6px rgba(0, 0, 0, 0.25);
+      cursor: pointer;
+    }
+
+    /* Dice Roll Animation */
+    @keyframes diceTumble {
+      0% { transform: rotate(0deg) scale(1); }
+      25% { transform: rotate(-18deg) scale(1.1); }
+      50% { transform: rotate(18deg) scale(0.95); }
+      75% { transform: rotate(-10deg) scale(1.06); }
+      100% { transform: rotate(0deg) scale(1); }
+    }
+
+    .dice-rolling {
+      animation: diceTumble 0.42s ease-in-out infinite;
+    }
+
+    /* Confetti Particle */
+    @keyframes confettiFall {
+      0% { transform: translate(0, 0) rotate(0deg); opacity: 1; }
+      100% { transform: translate(var(--tx), var(--ty)) rotate(var(--rot)); opacity: 0; }
+    }
+
+    .confetti-piece {
+      position: fixed;
+      width: 9px;
+      height: 9px;
+      border-radius: 2px;
+      pointer-events: none;
+      z-index: 9999;
+      animation: confettiFall 1.15s cubic-bezier(0.12, 0.8, 0.32, 1) forwards;
+    }
+
+    .thin-scroll::-webkit-scrollbar { width: 5px; height: 5px; }
+    .thin-scroll::-webkit-scrollbar-track { background: transparent; }
+    .thin-scroll::-webkit-scrollbar-thumb { background: rgba(148, 163, 184, 0.5); border-radius: 999px; }
+
+    textarea, input[type="text"], select {
+      user-select: text;
+    }
+  </style>
+</head>
+<body class="relative w-screen h-screen overflow-hidden text-slate-800">
+
+  <!-- =========================================================
+       1. FULL-VIEWPORT LAYERED SVG HABITAT BACKGROUND
+       ========================================================= -->
+  <div id="habitat-backdrop" class="fixed inset-0 w-full h-full z-0 overflow-hidden">
+    <!-- Rendered dynamically by JS for the 4 habitats -->
+  </div>
+
+  <!-- =========================================================
+       2. SHY SAFARI ANIMAL STAGE (CLICKABLE WILDLIFE)
+       ========================================================= -->
+  <div id="safari-stage" class="fixed inset-0 w-full h-full z-[5] pointer-events-none overflow-hidden">
+    <!-- Spawned habitat-appropriate SVG animals appear here -->
+  </div>
+
+  <!-- Loud noise subtle viewport vignette warning -->
+  <div id="noise-ripple-overlay" class="fixed inset-0 z-[8]"></div>
+
+  <!-- =========================================================
+       3. TOP WHITEBOARD HEADER BAR (DAY LEFT | HABITATS CENTER | DATE RIGHT)
+       ========================================================= -->
+  <header id="top-header-bar" class="fixed top-0 left-0 right-0 z-[90] px-3 sm:px-5 pt-3 flex items-center justify-between gap-2 flex-wrap pointer-events-none">
+
+    <!-- TOP LEFT: Full Day of the Week (Classroom Whiteboard Style) -->
+    <div class="pointer-events-auto flex items-center gap-2 px-4 py-2 rounded-2xl bg-white/92 backdrop-blur-md border border-white/90 shadow-lg">
+      <span id="header-day-name" class="font-display font-black text-base sm:text-xl md:text-2xl text-slate-800 tracking-tight whitespace-nowrap">
+        Friday
+      </span>
+    </div>
+
+    <!-- TOP CENTER: Compact Habitat Switcher Buttons & Utility Toolbar -->
+    <div class="pointer-events-auto order-3 lg:order-2 mx-auto flex items-center gap-1 sm:gap-1.5 px-2.5 py-1.5 rounded-2xl bg-white/90 backdrop-blur-md border border-white/85 shadow-lg flex-wrap justify-center">
+      <!-- Habitat Switcher Buttons (Clean Labels Only) -->
+      <div id="top-habitat-buttons" class="flex items-center gap-1">
+        <button data-habitat="safari" class="top-hab-btn px-2.5 py-1.5 rounded-xl font-bold text-xs sm:text-sm transition active:scale-95 cursor-pointer">🦁 Safari</button>
+        <button data-habitat="sea" class="top-hab-btn px-2.5 py-1.5 rounded-xl font-bold text-xs sm:text-sm transition active:scale-95 cursor-pointer">🐠 Sea</button>
+        <button data-habitat="rainforest" class="top-hab-btn px-2.5 py-1.5 rounded-xl font-bold text-xs sm:text-sm transition active:scale-95 cursor-pointer">🌿 Rainforest</button>
+        <button data-habitat="mangrove" class="top-hab-btn px-2.5 py-1.5 rounded-xl font-bold text-xs sm:text-sm transition active:scale-95 cursor-pointer">🦀 Mangrove</button>
+      </div>
+
+      <div class="hidden sm:block w-px h-5 bg-slate-200 mx-0.5"></div>
+
+      <!-- Visiting Animal Counter -->
+      <div class="flex items-center gap-1 px-2 py-1.5 rounded-xl bg-slate-100/90 text-slate-800 font-bold text-xs sm:text-sm" title="Animals currently visiting">
+        <span>🐾</span>
+        <span id="top-animal-count" class="font-display font-extrabold text-emerald-700">0 / 8</span>
+      </div>
+
+      <!-- Work Mode Toggle Button -->
+      <button id="btn-work-mode" title="Activate Work Mode: show only Notes and let animals appear during quiet work"
+        class="flex items-center gap-1.5 px-3 py-1.5 rounded-xl bg-amber-500 hover:bg-amber-600 text-white font-bold text-xs sm:text-sm shadow-sm transition active:scale-95 cursor-pointer">
+        <span>✏️</span>
+        <span id="work-btn-label">Work</span>
+      </button>
+
+      <!-- Peek Toggle -->
+      <button id="btn-peek-habitat" title="Hide widgets to view the animals and click for fun facts"
+        class="flex items-center gap-1.5 px-2.5 py-1.5 rounded-xl bg-emerald-600 hover:bg-emerald-700 text-white font-bold text-xs sm:text-sm shadow-sm transition active:scale-95 cursor-pointer">
+        <svg class="w-4 h-4" fill="none" stroke="currentColor" stroke-width="2.2" viewBox="0 0 24 24">
+          <path stroke-linecap="round" stroke-linejoin="round" d="M2.036 12.322a1.012 1.012 0 010-.639C3.423 7.51 7.36 4.5 12 4.5c4.638 0 8.573 3.007 9.963 7.178.07.207.07.431 0 .639C20.577 16.49 16.64 19.5 12 19.5c-4.638 0-8.573-3.007-9.963-7.178z"/>
+          <path stroke-linecap="round" stroke-linejoin="round" d="M15 12a3 3 0 11-6 0 3 3 0 016 0z"/>
+        </svg>
+        <span id="peek-btn-label" class="hidden sm:inline">Peek</span>
+      </button>
+
+      <!-- Reset Layout -->
+      <button id="btn-reset-layout" title="Reset widget positions"
+        class="flex items-center gap-1 px-2.5 py-1.5 rounded-xl bg-slate-100 hover:bg-slate-200 text-slate-700 font-bold text-xs sm:text-sm transition active:scale-95 cursor-pointer">
+        <svg class="w-4 h-4" fill="none" stroke="currentColor" stroke-width="2.2" viewBox="0 0 24 24">
+          <path stroke-linecap="round" stroke-linejoin="round" d="M4 5a1 1 0 011-1h4a1 1 0 011 1v4a1 1 0 01-1 1H5a1 1 0 01-1-1V5zM14 5a1 1 0 011-1h4a1 1 0 011 1v4a1 1 0 01-1 1h-4a1 1 0 01-1-1V5zM4 15a1 1 0 011-1h4a1 1 0 011 1v4a1 1 0 01-1 1H5a1 1 0 01-1-1v-4zM14 15a1 1 0 011-1h4a1 1 0 011 1v4a1 1 0 01-1 1h-4a1 1 0 01-1-1v-4z"/>
+        </svg>
+        <span class="hidden xl:inline">Reset Layout</span>
+      </button>
+
+      <!-- Fullscreen Toggle -->
+      <button id="btn-fullscreen" title="Toggle Fullscreen"
+        class="flex items-center justify-center p-1.5 rounded-xl bg-slate-100 hover:bg-slate-200 text-slate-700 transition active:scale-95 cursor-pointer">
+        <svg id="icon-fs-enter" class="w-4 h-4" fill="none" stroke="currentColor" stroke-width="2.2" viewBox="0 0 24 24">
+          <path stroke-linecap="round" stroke-linejoin="round" d="M3.75 3.75v4.5m0-4.5h4.5m-4.5 0L9 9M3.75 20.25v-4.5m0 4.5h4.5m-4.5 0L9 15M20.25 3.75h-4.5m4.5 0v4.5m0-4.5L15 9m5.25 11.25h-4.5m4.5 0v-4.5m0 4.5L15 15"/>
+        </svg>
+        <svg id="icon-fs-exit" class="w-4 h-4 hidden" fill="none" stroke="currentColor" stroke-width="2.2" viewBox="0 0 24 24">
+          <path stroke-linecap="round" stroke-linejoin="round" d="M9 9V4.5M9 9H4.5M9 9L3.75 3.75M9 15v4.5M9 15H4.5M9 15l-5.25 5.25M15 9h4.5M15 9V4.5M15 9l5.25-5.25M15 15h4.5M15 15v4.5m0-4.5l5.25 5.25"/>
+        </svg>
+      </button>
+    </div>
+
+    <!-- TOP RIGHT: Full Spelled-Out Date (Classroom Whiteboard Style) -->
+    <div class="pointer-events-auto order-2 lg:order-3 flex items-center gap-2 px-4 py-2 rounded-2xl bg-white/92 backdrop-blur-md border border-white/90 shadow-lg">
+      <span class="text-lg sm:text-xl leading-none">📅</span>
+      <span id="header-full-date" class="font-display font-extrabold text-base sm:text-xl md:text-2xl text-slate-800 tracking-tight whitespace-nowrap">
+        27 November 2026
+      </span>
+    </div>
+  </header>
+
+  <!-- =========================================================
+       4. FLOATING FUN FACT CARD, SHHH BANNER & TOAST (TOP CENTER)
+       ========================================================= -->
+  <div class="fixed top-[72px] sm:top-[68px] left-1/2 -translate-x-1/2 z-[88] flex flex-col items-center gap-2 pointer-events-none w-full max-w-lg px-3">
+
+    <!-- Loud Noise Warning Banner -->
+    <div id="shhh-banner" class="hidden items-center gap-2.5 px-5 py-2 rounded-full bg-rose-600/95 text-white shadow-xl border-2 border-white/80 backdrop-blur-md">
+      <span class="text-xl animate-bounce">🤫</span>
+      <span class="font-display font-extrabold text-sm sm:text-base tracking-wide">Shh! Animals are listening...</span>
+      <div class="w-14 h-2 bg-rose-900/50 rounded-full overflow-hidden ml-1">
+        <div id="shhh-countdown-bar" class="h-full bg-amber-300 transition-all duration-75" style="width: 0%;"></div>
+      </div>
+    </div>
+
+    <!-- Animal Fun Fact Card (Appears on spawn or when clicking any animal) -->
+    <div id="fun-fact-card" class="hidden pointer-events-auto w-full bg-white/95 backdrop-blur-xl border-2 border-emerald-200/90 rounded-2xl shadow-2xl p-3.5 transition-all duration-300">
+      <div class="flex items-start gap-3">
+        <div id="fact-animal-thumb" class="w-14 h-14 rounded-xl bg-emerald-50 border border-emerald-200/80 p-1.5 shrink-0 flex items-center justify-center">
+          <!-- Mini SVG of animal -->
+        </div>
+        <div class="flex-1 min-w-0">
+          <div class="flex items-center justify-between gap-2 flex-wrap">
+            <div class="flex items-center gap-1.5 flex-wrap">
+              <h3 id="fact-animal-name" class="font-display font-black text-base text-slate-900 leading-tight">Meerkat</h3>
+              <span id="fact-rarity-badge" class="px-2 py-0.5 rounded-full text-[11px] font-extrabold bg-emerald-100 text-emerald-800">Normal</span>
+              <span id="fact-habitat-badge" class="px-2 py-0.5 rounded-full text-[11px] font-bold bg-slate-100 text-slate-600">Safari</span>
+            </div>
+            <div class="flex items-center gap-1">
+              <button id="btn-fact-pin" title="Keep this Fun Fact card open"
+                class="px-2 py-0.5 rounded-lg text-[11px] font-bold bg-slate-100 hover:bg-slate-200 text-slate-600 transition cursor-pointer">
+                📌 Keep Open
+              </button>
+              <button id="btn-fact-close" title="Dismiss"
+                class="p-1 rounded-lg hover:bg-slate-100 text-slate-500 hover:text-slate-800 transition cursor-pointer">
+                <svg class="w-4 h-4" fill="none" stroke="currentColor" stroke-width="2.5" viewBox="0 0 24 24"><path stroke-linecap="round" stroke-linejoin="round" d="M6 18L18 6M6 6l12 12"/></svg>
+              </button>
+            </div>
+          </div>
+          <p id="fact-animal-text" class="mt-1 text-xs sm:text-sm font-medium text-slate-700 leading-snug">
+            Fun fact goes here!
+          </p>
+        </div>
+      </div>
+    </div>
+
+    <!-- Subtle Status Toast -->
+    <div id="safari-toast" class="opacity-0 -translate-y-2 transition-all duration-300 px-4 py-1.5 rounded-full bg-slate-900/85 text-white text-xs sm:text-sm font-semibold shadow-lg backdrop-blur-md flex items-center gap-2">
+      <span id="safari-toast-icon">🐾</span>
+      <span id="safari-toast-text">Welcome to Classroom Safari!</span>
+    </div>
+  </div>
+
+  <!-- =========================================================
+       5. FLOATING WIDGETS LAYER
+       ========================================================= -->
+  <div id="widgets-layer" class="fixed inset-0 z-[20] pointer-events-none">
+
+    <!-- WIDGET 1: SHY SAFARI & SOUND METER -->
+    <section id="widget-safari" data-widget="safari" class="widget-window pointer-events-auto w-[335px] sm:w-[355px]" style="display:none;">
+      <div class="widget-header flex items-center justify-between px-4 py-2.5 bg-gradient-to-r from-emerald-600 to-teal-600 text-white">
+        <div class="flex items-center gap-2 font-display font-extrabold text-sm tracking-wide">
+          <span>🐾</span>
+          <span>Shy Safari &amp; Sound Meter</span>
+        </div>
+        <div class="flex items-center gap-1">
+          <button id="btn-sfx-toggle" title="Toggle Nature Chimes" class="p-1 rounded-lg hover:bg-white/20 transition text-xs cursor-pointer">🔊</button>
+          <button class="widget-close p-1 rounded-lg hover:bg-white/20 transition cursor-pointer" title="Close">
+            <svg class="w-4 h-4" fill="none" stroke="currentColor" stroke-width="2.5" viewBox="0 0 24 24"><path stroke-linecap="round" stroke-linejoin="round" d="M6 18L18 6M6 6l12 12"/></svg>
+          </button>
+        </div>
+      </div>
+
+      <div class="p-3.5 space-y-3 text-xs sm:text-sm max-h-[72vh] overflow-y-auto thin-scroll">
+        <!-- Sound Level Bar & Threshold Marker -->
+        <div class="bg-slate-100/90 rounded-xl p-2.5 border border-slate-200/80">
+          <div class="flex items-center justify-between mb-1.5">
+            <span class="font-bold text-slate-700 text-xs uppercase tracking-wider flex items-center gap-1.5">
+              <span id="mic-live-dot" class="w-2 h-2 rounded-full bg-slate-400"></span>
+              Classroom Volume
+            </span>
+            <span id="noise-status-badge" class="px-2 py-0.5 rounded-full text-[11px] font-bold bg-emerald-100 text-emerald-700">Quiet &amp; Calm</span>
+          </div>
+
+          <div id="sound-meter-track" class="relative h-6 bg-slate-200 rounded-lg overflow-hidden shadow-inner cursor-ew-resize" title="Click to adjust noise threshold">
+            <div id="sound-level-bar" class="h-full w-0 bg-gradient-to-r from-emerald-400 via-amber-400 to-rose-500 transition-[width] duration-75 rounded-lg"></div>
+            <div id="threshold-marker" class="absolute top-0 bottom-0 w-1 bg-slate-900 shadow-md z-10 pointer-events-none" style="left: 45%;">
+              <div class="absolute -top-0.5 -left-1.5 w-4 h-2.5 bg-slate-900 rounded-b-sm"></div>
+            </div>
+          </div>
+
+          <div class="flex items-center justify-between gap-2 mt-2">
+            <label for="threshold-slider" class="text-[11px] font-semibold text-slate-600 whitespace-nowrap">Quiet Limit: <strong id="threshold-val-label" class="text-slate-900">45%</strong></label>
+            <input id="threshold-slider" type="range" min="15" max="85" value="45" class="safari-range w-full" />
+          </div>
+        </div>
+
+        <!-- Dual Input: Mic Button & Demo Simulator -->
+        <div class="space-y-2">
+          <div class="flex items-center gap-2">
+            <button id="btn-mic-toggle" class="flex-1 flex items-center justify-center gap-1.5 py-2 px-3 rounded-xl font-bold text-xs bg-emerald-600 hover:bg-emerald-700 text-white shadow-sm transition active:scale-95 cursor-pointer">
+              <svg class="w-4 h-4" fill="none" stroke="currentColor" stroke-width="2.2" viewBox="0 0 24 24"><path stroke-linecap="round" stroke-linejoin="round" d="M12 18.75a6 6 0 006-6v-1.5m-6 7.5a6 6 0 01-6-6v-1.5m6 7.5v3.75m-3.75 0h7.5M12 15.75a3 3 0 01-3-3V4.5a3 3 0 116 0v8.25a3 3 0 01-3 3z"/></svg>
+              <span id="mic-btn-text">Start Microphone</span>
+            </button>
+
+            <button id="btn-demo-toggle" class="px-3 py-2 rounded-xl font-bold text-xs bg-amber-100 text-amber-800 border border-amber-300 hover:bg-amber-200 transition cursor-pointer" title="Toggle Simulator Mode">
+              Demo: ON
+            </button>
+          </div>
+
+          <!-- Noise Simulator Slider (Demo Mode) -->
+          <div id="simulator-box" class="bg-amber-50/90 border border-amber-200 rounded-xl p-2.5 space-y-1.5">
+            <div class="flex items-center justify-between text-[11px] font-bold text-amber-900">
+              <span>🎚️ Noise Simulator</span>
+              <span id="sim-val-label">18%</span>
+            </div>
+            <input id="noise-sim-slider" type="range" min="0" max="100" value="18" class="safari-range w-full" />
+          </div>
+
+          <div id="mic-error-msg" class="hidden text-[11px] font-semibold text-rose-700 bg-rose-50 border border-rose-200 rounded-lg px-2.5 py-1.5"></div>
+        </div>
+
+        <!-- Calm Progress Bar, Quiet Streak & 8-Slot Rarity Tracker -->
+        <div class="bg-emerald-50/85 border border-emerald-200/80 rounded-xl p-2.5 space-y-2">
+          <div class="flex items-center justify-between">
+            <span class="font-bold text-emerald-900 text-xs flex items-center gap-1.5">
+              <span>✨ Quiet Streak:</span>
+              <strong id="quiet-streak-display" class="font-display font-black text-sm text-emerald-700">00:00</strong>
+            </span>
+            <span id="calm-countdown-label" class="text-[11px] font-extrabold text-emerald-700">Next: Normal (1/8)</span>
+          </div>
+          <div class="h-3 bg-white rounded-full overflow-hidden border border-emerald-200">
+            <div id="calm-progress-bar" class="h-full bg-gradient-to-r from-emerald-400 to-teal-500 transition-[width] duration-100 rounded-full" style="width: 0%;"></div>
+          </div>
+
+          <!-- 8-Slot Rarity Tracker (Normal 1-3, Uncommon 4-5, Rare 6-7, Ultra Rare 8) -->
+          <div class="space-y-1">
+            <div id="rarity-tracker" class="grid grid-cols-8 gap-1">
+              <!-- Populated dynamically by JS -->
+            </div>
+            <div class="flex items-center justify-between text-[9px] font-bold text-slate-500 px-0.5">
+              <span class="text-emerald-700">Normal</span>
+              <span class="text-sky-700">Uncommon</span>
+              <span class="text-purple-700">Rare</span>
+              <span class="text-amber-600">★ Ultra</span>
+            </div>
+          </div>
+
+          <div class="flex items-center justify-between pt-0.5 gap-1">
+            <span class="text-[11px] font-semibold text-slate-600 whitespace-nowrap">Step Duration:</span>
+            <div class="flex items-center gap-1 flex-wrap justify-end">
+              <button data-speed="5" class="speed-btn px-1.5 py-0.5 rounded-md text-[11px] font-bold bg-white border border-slate-200 text-slate-600 hover:bg-emerald-100 cursor-pointer">5s</button>
+              <button data-speed="15" class="speed-btn px-1.5 py-0.5 rounded-md text-[11px] font-bold bg-emerald-600 text-white border border-emerald-600 cursor-pointer">15s</button>
+              <button data-speed="30" class="speed-btn px-1.5 py-0.5 rounded-md text-[11px] font-bold bg-white border border-slate-200 text-slate-600 hover:bg-emerald-100 cursor-pointer">30s</button>
+              <button data-speed="60" class="speed-btn px-1.5 py-0.5 rounded-md text-[11px] font-bold bg-white border border-slate-200 text-slate-600 hover:bg-emerald-100 cursor-pointer">60s</button>
+              <button data-speed="120" class="speed-btn px-1.5 py-0.5 rounded-md text-[11px] font-bold bg-white border border-slate-200 text-slate-600 hover:bg-emerald-100 cursor-pointer">2m</button>
+            </div>
+          </div>
+        </div>
+
+        <!-- Visiting Animals Actions -->
+        <div class="flex items-center justify-between gap-2">
+          <div class="text-xs font-extrabold text-slate-700">
+            🐾 <span id="widget-animal-count" class="text-emerald-700">0 / 8</span> Visiting
+          </div>
+          <div class="flex items-center gap-1.5">
+            <button id="btn-summon-animal" class="px-2.5 py-1.5 rounded-lg bg-indigo-600 hover:bg-indigo-700 text-white font-bold text-[11px] shadow-sm transition active:scale-95 cursor-pointer">+ Next</button>
+            <button id="btn-safari-pause" class="px-2.5 py-1.5 rounded-lg bg-slate-200 hover:bg-slate-300 text-slate-700 font-bold text-[11px] transition cursor-pointer">Pause</button>
+            <button id="btn-reset-safari" class="px-2.5 py-1.5 rounded-lg bg-rose-100 hover:bg-rose-200 text-rose-700 font-bold text-[11px] transition cursor-pointer">Reset</button>
+          </div>
+        </div>
+
+        <!-- 4 Habitat Switcher Pills (Clean Labels Only) -->
+        <div class="pt-1 border-t border-slate-200/80">
+          <div class="text-[11px] font-bold text-slate-500 uppercase tracking-wider mb-1.5">Choose Habitat</div>
+          <div class="grid grid-cols-2 gap-1.5" id="habitat-switcher">
+            <button data-habitat="safari" class="hab-btn flex items-center gap-1.5 px-3 py-2 rounded-xl border text-left transition cursor-pointer">
+              <span class="text-xs font-extrabold">🦁 Safari</span>
+            </button>
+            <button data-habitat="sea" class="hab-btn flex items-center gap-1.5 px-3 py-2 rounded-xl border text-left transition cursor-pointer">
+              <span class="text-xs font-extrabold">🐠 Sea</span>
+            </button>
+            <button data-habitat="rainforest" class="hab-btn flex items-center gap-1.5 px-3 py-2 rounded-xl border text-left transition cursor-pointer">
+              <span class="text-xs font-extrabold">🌿 Rainforest</span>
+            </button>
+            <button data-habitat="mangrove" class="hab-btn flex items-center gap-1.5 px-3 py-2 rounded-xl border text-left transition cursor-pointer">
+              <span class="text-xs font-extrabold">🦀 Mangrove</span>
+            </button>
+          </div>
+          <p class="text-[10px] text-slate-500 mt-1.5">💡 Stay quiet to unlock Rare &amp; Ultra Rare wildlife! Click any animal for its Fun Fact.</p>
+        </div>
+      </div>
+    </section>
+
+    <!-- WIDGET 2: VISUAL TIMER -->
+    <section id="widget-timer" data-widget="timer" class="widget-window pointer-events-auto w-[285px]" style="display:none;">
+      <div class="widget-header flex items-center justify-between px-4 py-2.5 bg-gradient-to-r from-indigo-600 to-blue-600 text-white">
+        <div class="flex items-center gap-2 font-display font-extrabold text-sm">
+          <span>⏱️</span>
+          <span>Visual Timer</span>
+        </div>
+        <button class="widget-close p-1 rounded-lg hover:bg-white/20 transition cursor-pointer" title="Close">
+          <svg class="w-4 h-4" fill="none" stroke="currentColor" stroke-width="2.5" viewBox="0 0 24 24"><path stroke-linecap="round" stroke-linejoin="round" d="M6 18L18 6M6 6l12 12"/></svg>
+        </button>
+      </div>
+      <div class="p-4 flex flex-col items-center gap-3">
+        <div class="relative w-40 h-40 flex items-center justify-center">
+          <svg class="w-full h-full -rotate-90" viewBox="0 0 120 120">
+            <circle cx="60" cy="60" r="52" fill="none" stroke="#e2e8f0" stroke-width="10" />
+            <circle id="timer-ring" cx="60" cy="60" r="52" fill="none" stroke="#4f46e5" stroke-width="10" stroke-linecap="round"
+              stroke-dasharray="326.73" stroke-dashoffset="0" class="transition-all duration-300" />
+          </svg>
+          <div class="absolute inset-0 flex flex-col items-center justify-center">
+            <span id="timer-display" class="font-display font-black text-4xl text-slate-800 tracking-tight">05:00</span>
+            <span id="timer-status" class="text-[11px] font-bold uppercase tracking-wider text-slate-400 mt-0.5">Ready</span>
+          </div>
+        </div>
+
+        <div class="flex items-center gap-2 w-full justify-center">
+          <button id="timer-minus-btn" class="px-3 py-1.5 rounded-xl bg-slate-100 hover:bg-slate-200 font-bold text-slate-700 text-xs cursor-pointer">-1m</button>
+          <button id="timer-start-btn" class="flex-1 py-2 px-4 rounded-xl bg-indigo-600 hover:bg-indigo-700 text-white font-bold text-sm shadow-sm transition active:scale-95 cursor-pointer">Start</button>
+          <button id="timer-reset-btn" class="px-3 py-2 rounded-xl bg-slate-100 hover:bg-slate-200 text-slate-700 font-bold text-xs cursor-pointer">Reset</button>
+          <button id="timer-plus-btn" class="px-3 py-1.5 rounded-xl bg-slate-100 hover:bg-slate-200 font-bold text-slate-700 text-xs cursor-pointer">+1m</button>
+        </div>
+
+        <div class="flex items-center justify-between gap-1 w-full">
+          <button data-min="1" class="timer-preset flex-1 py-1 rounded-lg bg-indigo-50 hover:bg-indigo-100 text-indigo-700 font-bold text-xs cursor-pointer">1m</button>
+          <button data-min="3" class="timer-preset flex-1 py-1 rounded-lg bg-indigo-50 hover:bg-indigo-100 text-indigo-700 font-bold text-xs cursor-pointer">3m</button>
+          <button data-min="5" class="timer-preset flex-1 py-1 rounded-lg bg-indigo-50 hover:bg-indigo-100 text-indigo-700 font-bold text-xs cursor-pointer">5m</button>
+          <button data-min="10" class="timer-preset flex-1 py-1 rounded-lg bg-indigo-50 hover:bg-indigo-100 text-indigo-700 font-bold text-xs cursor-pointer">10m</button>
+          <button data-min="15" class="timer-preset flex-1 py-1 rounded-lg bg-indigo-50 hover:bg-indigo-100 text-indigo-700 font-bold text-xs cursor-pointer">15m</button>
+        </div>
+      </div>
+    </section>
+
+    <!-- WIDGET 3: INTERACTIVE CLASSROOM CALENDAR -->
+    <section id="widget-calendar" data-widget="calendar" class="widget-window pointer-events-auto w-[315px] sm:w-[330px]" style="display:none;">
+      <div class="widget-header flex items-center justify-between px-4 py-2.5 bg-gradient-to-r from-sky-600 to-cyan-600 text-white">
+        <div class="flex items-center gap-2 font-display font-extrabold text-sm">
+          <span>📅</span>
+          <span>Classroom Calendar</span>
+        </div>
+        <div class="flex items-center gap-1">
+          <button id="btn-cal-today" class="px-2 py-0.5 rounded-md bg-white/20 hover:bg-white/30 text-[11px] font-bold cursor-pointer">Today</button>
+          <button class="widget-close p-1 rounded-lg hover:bg-white/20 transition cursor-pointer" title="Close">
+            <svg class="w-4 h-4" fill="none" stroke="currentColor" stroke-width="2.5" viewBox="0 0 24 24"><path stroke-linecap="round" stroke-linejoin="round" d="M6 18L18 6M6 6l12 12"/></svg>
+          </button>
+        </div>
+      </div>
+      <div class="p-3.5 space-y-3">
+        <!-- Month Navigation -->
+        <div class="flex items-center justify-between">
+          <button id="btn-cal-prev" class="w-8 h-8 rounded-xl bg-slate-100 hover:bg-slate-200 text-slate-700 font-extrabold flex items-center justify-center transition cursor-pointer" title="Previous Month">‹</button>
+          <span id="cal-month-label" class="font-display font-black text-base text-slate-800">November 2026</span>
+          <button id="btn-cal-next" class="w-8 h-8 rounded-xl bg-slate-100 hover:bg-slate-200 text-slate-700 font-extrabold flex items-center justify-center transition cursor-pointer" title="Next Month">›</button>
+        </div>
+
+        <!-- Weekday Headers -->
+        <div class="grid grid-cols-7 gap-1 text-center text-[11px] font-extrabold text-slate-400">
+          <span>Su</span><span>Mo</span><span>Tu</span><span>We</span><span>Th</span><span>Fr</span><span>Sa</span>
+        </div>
+
+        <!-- Monthly Date Grid -->
+        <div id="cal-grid" class="grid grid-cols-7 gap-1 text-center">
+          <!-- Populated dynamically by JS -->
+        </div>
+
+        <!-- Selected Day Event Notes Panel -->
+        <div class="pt-2.5 border-t border-slate-200/80 space-y-2">
+          <div class="flex items-center justify-between">
+            <span id="cal-selected-date-label" class="text-xs font-extrabold text-sky-800">27 November 2026</span>
+            <span class="text-[10px] font-bold text-slate-400 uppercase tracking-wider">Class Notes</span>
+          </div>
+          <div id="cal-events-list" class="space-y-1.5 max-h-[96px] overflow-y-auto thin-scroll">
+            <!-- Event notes rendered by JS -->
+          </div>
+          <div class="flex items-center gap-1.5">
+            <input id="cal-event-input" type="text" placeholder="Add quiz, reminder, or event..."
+              class="flex-1 bg-white border border-slate-200 rounded-xl px-2.5 py-1.5 text-xs font-medium text-slate-800 focus:outline-none focus:ring-2 focus:ring-sky-400" />
+            <button id="btn-cal-add-event" class="px-3 py-1.5 rounded-xl bg-sky-600 hover:bg-sky-700 text-white font-bold text-xs shadow-sm transition active:scale-95 cursor-pointer">
+              Add
+            </button>
+          </div>
+        </div>
+      </div>
+    </section>
+
+    <!-- WIDGET 4: WORK SYMBOLS -->
+    <section id="widget-symbols" data-widget="symbols" class="widget-window pointer-events-auto w-[305px]" style="display:none;">
+      <div class="widget-header flex items-center justify-between px-4 py-2.5 bg-gradient-to-r from-violet-600 to-purple-600 text-white">
+        <div class="flex items-center gap-2 font-display font-extrabold text-sm">
+          <span>🤫</span>
+          <span>Work Symbols</span>
+        </div>
+        <button class="widget-close p-1 rounded-lg hover:bg-white/20 transition cursor-pointer">
+          <svg class="w-4 h-4" fill="none" stroke="currentColor" stroke-width="2.5" viewBox="0 0 24 24"><path stroke-linecap="round" stroke-linejoin="round" d="M6 18L18 6M6 6l12 12"/></svg>
+        </button>
+      </div>
+      <div class="p-3">
+        <div class="grid grid-cols-2 gap-2.5">
+          <button data-symbol="silence" class="symbol-card flex flex-col items-center justify-center p-3 rounded-2xl border-2 border-slate-200 bg-white/80 hover:bg-violet-50 transition cursor-pointer">
+            <span class="text-3xl mb-1">🤫</span>
+            <span class="font-display font-extrabold text-xs text-slate-800">Silence</span>
+          </button>
+          <button data-symbol="whisper" class="symbol-card flex flex-col items-center justify-center p-3 rounded-2xl border-2 border-slate-200 bg-white/80 hover:bg-violet-50 transition cursor-pointer">
+            <span class="text-3xl mb-1">🗣️</span>
+            <span class="font-display font-extrabold text-xs text-slate-800">Whisper</span>
+          </button>
+          <button data-symbol="neighbor" class="symbol-card flex flex-col items-center justify-center p-3 rounded-2xl border-2 border-slate-200 bg-white/80 hover:bg-violet-50 transition cursor-pointer">
+            <span class="text-3xl mb-1">🤝</span>
+            <span class="font-display font-extrabold text-xs text-slate-800">Ask Neighbor</span>
+          </button>
+          <button data-symbol="group" class="symbol-card flex flex-col items-center justify-center p-3 rounded-2xl border-2 border-slate-200 bg-white/80 hover:bg-violet-50 transition cursor-pointer">
+            <span class="text-3xl mb-1">👥</span>
+            <span class="font-display font-extrabold text-xs text-slate-800">Group Work</span>
+          </button>
+        </div>
+      </div>
+    </section>
+
+    <!-- WIDGET 5: TRAFFIC LIGHT -->
+    <section id="widget-traffic" data-widget="traffic" class="widget-window pointer-events-auto w-[215px]" style="display:none;">
+      <div class="widget-header flex items-center justify-between px-4 py-2.5 bg-gradient-to-r from-slate-700 to-slate-800 text-white">
+        <div class="flex items-center gap-2 font-display font-extrabold text-sm">
+          <span>🚦</span>
+          <span>Traffic Light</span>
+        </div>
+        <button class="widget-close p-1 rounded-lg hover:bg-white/20 transition cursor-pointer">
+          <svg class="w-4 h-4" fill="none" stroke="currentColor" stroke-width="2.5" viewBox="0 0 24 24"><path stroke-linecap="round" stroke-linejoin="round" d="M6 18L18 6M6 6l12 12"/></svg>
+        </button>
+      </div>
+      <div class="p-4 flex flex-col items-center gap-3">
+        <div class="bg-slate-900 p-3 rounded-3xl flex flex-col gap-3 shadow-inner border-2 border-slate-700">
+          <button data-light="red" class="traffic-bulb w-16 h-16 rounded-full bg-rose-950 border-2 border-rose-900 transition-all duration-200 cursor-pointer" title="Red Light"></button>
+          <button data-light="yellow" class="traffic-bulb w-16 h-16 rounded-full bg-amber-950 border-2 border-amber-900 transition-all duration-200 cursor-pointer" title="Amber Light"></button>
+          <button data-light="green" class="traffic-bulb w-16 h-16 rounded-full bg-emerald-950 border-2 border-emerald-900 transition-all duration-200 cursor-pointer" title="Green Light"></button>
+        </div>
+        <input id="traffic-cue-input" type="text" value="Independent Work"
+          class="w-full text-center font-display font-extrabold text-sm text-slate-800 bg-white/90 border border-slate-200 rounded-xl px-2.5 py-1.5 focus:outline-none focus:ring-2 focus:ring-emerald-400"
+          aria-label="Traffic light cue" />
+      </div>
+    </section>
+
+    <!-- WIDGET 6: CLASS INSTRUCTIONS (TEXT BOARD) -->
+    <section id="widget-text" data-widget="text" class="widget-window pointer-events-auto w-[340px] sm:w-[390px]" style="display:none;">
+      <div class="widget-header flex items-center justify-between px-4 py-2.5 bg-gradient-to-r from-amber-500 to-orange-500 text-white">
+        <div class="flex items-center gap-2 font-display font-extrabold text-sm">
+          <span>📝</span>
+          <span>Class Instructions</span>
+        </div>
+        <button class="widget-close p-1 rounded-lg hover:bg-white/20 transition cursor-pointer">
+          <svg class="w-4 h-4" fill="none" stroke="currentColor" stroke-width="2.5" viewBox="0 0 24 24"><path stroke-linecap="round" stroke-linejoin="round" d="M6 18L18 6M6 6l12 12"/></svg>
+        </button>
+      </div>
+      <div class="p-3 space-y-2">
+        <div class="flex items-center justify-between gap-1 pb-1.5 border-b border-slate-200/80">
+          <div class="flex items-center gap-1">
+            <button id="text-size-down" class="px-2 py-1 rounded-lg bg-slate-100 hover:bg-slate-200 font-bold text-xs text-slate-700 cursor-pointer">A-</button>
+            <button id="text-size-up" class="px-2 py-1 rounded-lg bg-slate-100 hover:bg-slate-200 font-bold text-xs text-slate-700 cursor-pointer">A+</button>
+          </div>
+          <div class="flex items-center gap-1">
+            <button id="text-add-bullet" class="px-2 py-1 rounded-lg bg-amber-50 hover:bg-amber-100 text-amber-800 font-bold text-xs cursor-pointer">• Bullet</button>
+            <button id="text-add-check" class="px-2 py-1 rounded-lg bg-amber-50 hover:bg-amber-100 text-amber-800 font-bold text-xs cursor-pointer">☐ Task</button>
+          </div>
+        </div>
+        <textarea id="instructions-textarea" rows="6"
+          class="w-full rounded-xl bg-white/90 border border-slate-200 p-3 font-medium text-slate-800 focus:outline-none focus:ring-2 focus:ring-amber-400 resize-y thin-scroll leading-relaxed"
+          style="font-size: 16px;"
+          placeholder="Write today's class instructions..."></textarea>
+      </div>
+    </section>
+
+    <!-- WIDGET 7: RANDOM NAME PICKER + MULTI-CLASS ROSTER MANAGER -->
+    <section id="widget-names" data-widget="names" class="widget-window pointer-events-auto w-[340px] sm:w-[365px]" style="display:none;">
+      <div class="widget-header flex items-center justify-between px-4 py-2.5 bg-gradient-to-r from-pink-500 to-rose-500 text-white">
+        <div class="flex items-center gap-2 font-display font-extrabold text-sm">
+          <span>🎡</span>
+          <span>Random Name Picker</span>
+        </div>
+        <button class="widget-close p-1 rounded-lg hover:bg-white/20 transition cursor-pointer">
+          <svg class="w-4 h-4" fill="none" stroke="currentColor" stroke-width="2.5" viewBox="0 0 24 24"><path stroke-linecap="round" stroke-linejoin="round" d="M6 18L18 6M6 6l12 12"/></svg>
+        </button>
+      </div>
+
+      <div class="p-3.5 space-y-3 max-h-[74vh] overflow-y-auto thin-scroll">
+        <!-- Multi-Class Selector Bar -->
+        <div class="bg-slate-100/90 border border-slate-200/80 rounded-xl p-2 space-y-2">
+          <div class="flex items-center gap-1.5">
+            <select id="class-selector" aria-label="Select Class"
+              class="flex-1 bg-white border border-slate-300 rounded-lg px-2.5 py-1.5 text-xs font-extrabold text-slate-800 focus:outline-none focus:ring-2 focus:ring-pink-400 cursor-pointer">
+              <!-- Populated by JS -->
+            </select>
+            <button id="btn-new-class" title="Create New Class" class="px-2 py-1.5 rounded-lg bg-emerald-600 hover:bg-emerald-700 text-white font-bold text-[11px] cursor-pointer">+ New</button>
+            <button id="btn-rename-class" title="Rename Class" class="px-2 py-1.5 rounded-lg bg-white hover:bg-slate-200 border border-slate-300 text-slate-700 font-bold text-[11px] cursor-pointer">Rename</button>
+            <button id="btn-delete-class" title="Delete Class" class="px-2 py-1.5 rounded-lg bg-rose-100 hover:bg-rose-200 text-rose-700 font-bold text-[11px] cursor-pointer">Delete</button>
+          </div>
+
+          <!-- Inline Class Name Input Panel (for New / Rename — no prompt()) -->
+          <div id="class-edit-inline" class="hidden flex items-center gap-1.5">
+            <input id="class-edit-input" type="text" placeholder="e.g., 3A"
+              class="flex-1 bg-white border border-pink-300 rounded-lg px-2.5 py-1 text-xs font-bold text-slate-800 focus:outline-none focus:ring-2 focus:ring-pink-400" />
+            <button id="btn-class-edit-ok" class="px-2.5 py-1 rounded-lg bg-pink-600 hover:bg-pink-700 text-white font-bold text-[11px] cursor-pointer">Save</button>
+            <button id="btn-class-edit-cancel" class="px-2 py-1 rounded-lg bg-slate-200 hover:bg-slate-300 text-slate-700 font-bold text-[11px] cursor-pointer">Cancel</button>
+          </div>
+
+          <!-- Inline Delete Confirmation (no confirm()) -->
+          <div id="class-delete-inline" class="hidden flex items-center justify-between gap-2 bg-rose-50 border border-rose-200 rounded-lg px-2.5 py-1.5">
+            <span id="class-delete-msg" class="text-[11px] font-bold text-rose-800">Delete this class?</span>
+            <div class="flex items-center gap-1">
+              <button id="btn-class-delete-confirm" class="px-2 py-0.5 rounded-md bg-rose-600 hover:bg-rose-700 text-white font-bold text-[11px] cursor-pointer">Confirm</button>
+              <button id="btn-class-delete-cancel" class="px-2 py-0.5 rounded-md bg-white border border-slate-300 text-slate-700 font-bold text-[11px] cursor-pointer">Cancel</button>
+            </div>
+          </div>
+        </div>
+
+        <!-- Picker Display -->
+        <div class="bg-gradient-to-br from-rose-50 to-pink-50 border-2 border-pink-200 rounded-2xl p-4 text-center min-h-[82px] flex flex-col items-center justify-center">
+          <div id="picked-name-display" class="font-display font-black text-2xl text-rose-600 tracking-tight">Ready to Pick!</div>
+          <div id="remaining-names-count" class="text-[11px] font-bold text-slate-500 mt-1">10 of 10 left in round</div>
+        </div>
+
+        <button id="btn-pick-name" class="w-full py-2.5 rounded-xl bg-gradient-to-r from-pink-500 to-rose-500 hover:from-pink-600 hover:to-rose-600 text-white font-display font-extrabold text-base shadow-md transition active:scale-95 cursor-pointer">
+          ✨ Pick a Student
+        </button>
+
+        <!-- No Repeats Toggle & Reset Round -->
+        <div class="flex items-center justify-between text-xs">
+          <label class="flex items-center gap-1.5 font-semibold text-slate-700 cursor-pointer">
+            <input id="chk-no-repeats" type="checkbox" checked class="rounded accent-rose-500 w-4 h-4" />
+            No Repeats
+          </label>
+          <button id="btn-reset-round" class="px-2.5 py-1 rounded-lg bg-rose-50 hover:bg-rose-100 text-rose-700 font-bold text-[11px] cursor-pointer">Reset Round</button>
+        </div>
+
+        <!-- Editable Class Roster -->
+        <details open class="text-xs border-t border-slate-200/80 pt-2">
+          <summary class="font-bold text-slate-700 cursor-pointer hover:text-slate-900 flex items-center justify-between">
+            <span>📋 Class Student List (one per line)</span>
+          </summary>
+          <textarea id="student-roster-input" rows="5"
+            class="mt-2 w-full rounded-xl bg-white border border-slate-200 p-2 text-xs font-medium text-slate-700 focus:outline-none focus:ring-2 focus:ring-pink-400 thin-scroll"
+            placeholder="Type one student name per line..."></textarea>
+          <div class="flex items-center justify-between mt-1.5">
+            <span id="roster-saved-indicator" class="text-[11px] font-bold text-emerald-600 opacity-0 transition-opacity duration-300">✓ Class list saved!</span>
+            <button id="btn-save-roster" class="px-3 py-1 rounded-lg bg-slate-800 hover:bg-slate-900 text-white font-bold text-[11px] transition active:scale-95 cursor-pointer">
+              Save Class List
+            </button>
+          </div>
+        </details>
+      </div>
+    </section>
+
+    <!-- WIDGET 8: DICE ROLLER -->
+    <section id="widget-dice" data-widget="dice" class="widget-window pointer-events-auto w-[280px]" style="display:none;">
+      <div class="widget-header flex items-center justify-between px-4 py-2.5 bg-gradient-to-r from-teal-500 to-emerald-500 text-white">
+        <div class="flex items-center gap-2 font-display font-extrabold text-sm">
+          <span>🎲</span>
+          <span>Dice Roller</span>
+        </div>
+        <button class="widget-close p-1 rounded-lg hover:bg-white/20 transition cursor-pointer">
+          <svg class="w-4 h-4" fill="none" stroke="currentColor" stroke-width="2.5" viewBox="0 0 24 24"><path stroke-linecap="round" stroke-linejoin="round" d="M6 18L18 6M6 6l12 12"/></svg>
+        </button>
+      </div>
+      <div class="p-4 space-y-3 text-center">
+        <div class="flex items-center justify-center gap-1.5">
+          <button data-dice-count="1" class="dice-count-btn px-3 py-1 rounded-lg text-xs font-bold bg-slate-100 text-slate-700 cursor-pointer">1 Die</button>
+          <button data-dice-count="2" class="dice-count-btn px-3 py-1 rounded-lg text-xs font-bold bg-teal-600 text-white cursor-pointer">2 Dice</button>
+          <button data-dice-count="3" class="dice-count-btn px-3 py-1 rounded-lg text-xs font-bold bg-slate-100 text-slate-700 cursor-pointer">3 Dice</button>
+        </div>
+
+        <div id="dice-stage" class="flex items-center justify-center gap-3 py-3 min-h-[86px]"></div>
+
+        <div class="flex items-center justify-between gap-2">
+          <div class="px-3 py-1.5 rounded-xl bg-teal-50 border border-teal-200 text-teal-800 font-display font-extrabold text-sm">
+            Total: <span id="dice-total">7</span>
+          </div>
+          <button id="btn-roll-dice" class="flex-1 py-2 rounded-xl bg-teal-600 hover:bg-teal-700 text-white font-display font-extrabold text-sm shadow-sm transition active:scale-95 cursor-pointer">
+            Roll Dice
+          </button>
+        </div>
+      </div>
+    </section>
+
+    <!-- WIDGET 9: TEAM SCOREBOARD -->
+    <section id="widget-scoreboard" data-widget="scoreboard" class="widget-window pointer-events-auto w-[305px]" style="display:none;">
+      <div class="widget-header flex items-center justify-between px-4 py-2.5 bg-gradient-to-r from-blue-600 to-cyan-600 text-white">
+        <div class="flex items-center gap-2 font-display font-extrabold text-sm">
+          <span>🏆</span>
+          <span>Team Scoreboard</span>
+        </div>
+        <button class="widget-close p-1 rounded-lg hover:bg-white/20 transition cursor-pointer">
+          <svg class="w-4 h-4" fill="none" stroke="currentColor" stroke-width="2.5" viewBox="0 0 24 24"><path stroke-linecap="round" stroke-linejoin="round" d="M6 18L18 6M6 6l12 12"/></svg>
+        </button>
+      </div>
+      <div class="p-3.5 space-y-2.5">
+        <div id="scoreboard-list" class="space-y-2 max-h-[260px] overflow-y-auto thin-scroll"></div>
+        <div class="flex items-center gap-2">
+          <button id="btn-add-team" class="flex-1 py-1.5 rounded-xl bg-blue-50 hover:bg-blue-100 text-blue-700 font-bold text-xs transition cursor-pointer">
+            + Add Team
+          </button>
+          <button id="btn-reset-scores" class="flex-1 py-1.5 rounded-xl bg-slate-100 hover:bg-slate-200 text-slate-600 font-bold text-xs transition cursor-pointer">
+            Reset Scores
+          </button>
+        </div>
+      </div>
+    </section>
+
+    <!-- WIDGET 10: MINI WHITEBOARD -->
+    <section id="widget-whiteboard" data-widget="whiteboard" class="widget-window pointer-events-auto w-[340px] sm:w-[400px]" style="display:none;">
+      <div class="widget-header flex items-center justify-between px-4 py-2.5 bg-gradient-to-r from-fuchsia-600 to-purple-600 text-white">
+        <div class="flex items-center gap-2 font-display font-extrabold text-sm">
+          <span>🎨</span>
+          <span>Mini Whiteboard</span>
+        </div>
+        <button class="widget-close p-1 rounded-lg hover:bg-white/20 transition cursor-pointer">
+          <svg class="w-4 h-4" fill="none" stroke="currentColor" stroke-width="2.5" viewBox="0 0 24 24"><path stroke-linecap="round" stroke-linejoin="round" d="M6 18L18 6M6 6l12 12"/></svg>
+        </button>
+      </div>
+      <div class="p-3 space-y-2">
+        <div class="flex items-center justify-between flex-wrap gap-1.5">
+          <div class="flex items-center gap-1.5">
+            <button data-color="#1e293b" class="wb-color w-6 h-6 rounded-full bg-slate-800 ring-2 ring-offset-1 ring-slate-800 cursor-pointer" title="Black"></button>
+            <button data-color="#ef4444" class="wb-color w-6 h-6 rounded-full bg-red-500 cursor-pointer" title="Red"></button>
+            <button data-color="#3b82f6" class="wb-color w-6 h-6 rounded-full bg-blue-500 cursor-pointer" title="Blue"></button>
+            <button data-color="#10b981" class="wb-color w-6 h-6 rounded-full bg-emerald-500 cursor-pointer" title="Green"></button>
+            <button data-color="#f59e0b" class="wb-color w-6 h-6 rounded-full bg-amber-500 cursor-pointer" title="Amber"></button>
+          </div>
+          <div class="flex items-center gap-1">
+            <button id="wb-size-btn" class="px-2 py-1 rounded-lg bg-slate-100 hover:bg-slate-200 text-xs font-bold text-slate-700 cursor-pointer">Size: M</button>
+            <button id="wb-eraser-btn" class="px-2 py-1 rounded-lg bg-slate-100 hover:bg-slate-200 text-xs font-bold text-slate-700 cursor-pointer">Eraser</button>
+            <button id="wb-clear-btn" class="px-2 py-1 rounded-lg bg-rose-100 hover:bg-rose-200 text-xs font-bold text-rose-700 cursor-pointer">Clear</button>
+          </div>
+        </div>
+        <div class="relative w-full h-[220px] bg-white rounded-xl border border-slate-200 overflow-hidden shadow-inner">
+          <canvas id="wb-canvas" class="w-full h-full block touch-none cursor-crosshair"></canvas>
+        </div>
+      </div>
+    </section>
+
+  </div>
+
+  <!-- =========================================================
+       6. BOTTOM FLOATING DOCK
+       ========================================================= -->
+  <div id="bottom-dock-container" class="fixed bottom-3 left-1/2 -translate-x-1/2 z-[85] flex items-end gap-2 max-w-[96vw] transition-all duration-300">
+    <nav id="bottom-dock" class="flex items-center gap-1 sm:gap-1.5 px-2.5 py-2 rounded-2xl bg-white/88 backdrop-blur-xl border border-white/85 shadow-2xl overflow-x-auto max-w-[85vw] sm:max-w-[92vw] thin-scroll">
+      <!-- Dock buttons generated by JS -->
+    </nav>
+
+    <button id="btn-dock-collapse" title="Collapse or expand dock"
+      class="flex items-center justify-center w-10 h-10 rounded-2xl bg-white/88 hover:bg-white backdrop-blur-xl border border-white/85 shadow-xl text-slate-700 transition active:scale-95 shrink-0 cursor-pointer">
+      <svg id="icon-dock-chevron" class="w-5 h-5 transition-transform duration-300" fill="none" stroke="currentColor" stroke-width="2.4" viewBox="0 0 24 24">
+        <path stroke-linecap="round" stroke-linejoin="round" d="M19.5 8.25l-7.5 7.5-7.5-7.5"/>
+      </svg>
+    </button>
+  </div>
+
+  <!-- =========================================================
+       JAVASCRIPT APPLICATION LOGIC
+       ========================================================= -->
+  <script>
+    (() => {
+      'use strict';
+
+      /* =========================================================
+         1. PERSISTED APPLICATION STATE (WITH MULTI-CLASS ROSTERS)
+         ========================================================= */
+      const STORAGE_KEY = 'classroom_safari_v3';
+
+      const defaultState = {
+        habitat: 'safari',
+        threshold: 45,
+        spawnSpeed: 15,
+        instructions: 'Welcome, Class!\n• Read pages 14–18 quietly\n☐ Complete your activity sheet\n☐ Stay quiet to unlock Rare & Ultra Rare wildlife!',
+        instructionsFontSize: 16,
+        trafficLight: 'green',
+        trafficCues: {
+          red: 'Stop & Listen',
+          yellow: 'Wrap Up',
+          green: 'Independent Work'
+        },
+        calendarEvents: {},
+        activeClassId: 'cls-1a',
+        classes: [
+          {
+            id: 'cls-1a',
+            name: '1A',
+            students: ['Aiden', 'Maya', 'Chloe', 'Lucas', 'Zara', 'Ethan', 'Hana', 'Ryan', 'Mei Ling', 'Amir']
+          },
+          {
+            id: 'cls-2b',
+            name: '2B',
+            students: ['Sophia', 'Liam', 'Noah', 'Priya', 'Daniel', 'Nadia', 'Kai', 'Emma', 'Caleb', 'Siti']
+          },
+          {
+            id: 'cls-5c',
+            name: '5C',
+            students: ['Marcus', 'Alicia', 'Wei Jie', 'Nurul', 'Kavya', 'Joshua', 'Rachel', 'Danish', 'Chloe Tan', 'Bryan']
+          },
+          {
+            id: 'cls-6a',
+            name: '6A',
+            students: ['Daryl', 'Cheryl', 'Harith', 'Ananya', 'Justin', 'Tiffany', 'Irfan', 'Valerie', 'Sean', 'Grace']
+          }
+        ],
+        teams: [
+          { name: 'Lions', score: 0, color: '#f97316', emoji: '🦁' },
+          { name: 'Turtles', score: 0, color: '#0ea5e9', emoji: '🐢' },
+          { name: 'Hornbills', score: 0, color: '#10b981', emoji: '🌿' },
+          { name: 'Otters', score: 0, color: '#8b5cf6', emoji: '🦦' }
+        ]
+      };
+
+      function loadState() {
+        try {
+          const raw = localStorage.getItem(STORAGE_KEY);
+          if (!raw) return structuredClone(defaultState);
+          const parsed = JSON.parse(raw);
+          const merged = {
+            ...structuredClone(defaultState),
+            ...parsed,
+            trafficCues: { ...defaultState.trafficCues, ...(parsed.trafficCues || {}) },
+            calendarEvents: parsed.calendarEvents && typeof parsed.calendarEvents === 'object' ? parsed.calendarEvents : {}
+          };
+          if (!Array.isArray(merged.classes) || merged.classes.length === 0) {
+            merged.classes = structuredClone(defaultState.classes);
+            merged.activeClassId = merged.classes[0].id;
+          }
+          return merged;
+        } catch (err) {
+          return structuredClone(defaultState);
+        }
+      }
+
+      const appState = loadState();
+
+      function saveState() {
+        try {
+          localStorage.setItem(STORAGE_KEY, JSON.stringify(appState));
+        } catch (err) {
+          // Silently handle storage quota or privacy restrictions
+        }
+      }
+
+      /* =========================================================
+         2. WHITEBOARD TOP BAR DATE & DAY UPDATER
+         ========================================================= */
+      function updateHeaderDateAndDay() {
+        const now = new Date();
+        const dayNum = now.getDate();
+        const monthName = now.toLocaleDateString('en-GB', { month: 'long' });
+        const yearNum = now.getFullYear();
+        const weekdayName = now.toLocaleDateString('en-GB', { weekday: 'long' });
+
+        document.getElementById('header-full-date').textContent = `${dayNum} ${monthName} ${yearNum}`;
+        document.getElementById('header-day-name').textContent = weekdayName;
+      }
+      updateHeaderDateAndDay();
+      setInterval(updateHeaderDateAndDay, 30000);
+
+      /* =========================================================
+         3. SYNTHESIZED WEB AUDIO SOUND EFFECTS
+         ========================================================= */
+      let sfxEnabled = true;
+      let sharedAudioCtx = null;
+
+      function getAudioContext() {
+        if (!sharedAudioCtx) {
+          const AudioCtx = window.AudioContext || window.webkitAudioContext;
+          if (AudioCtx) sharedAudioCtx = new AudioCtx();
+        }
+        if (sharedAudioCtx && sharedAudioCtx.state === 'suspended') {
+          sharedAudioCtx.resume().catch(() => {});
+        }
+        return sharedAudioCtx;
+      }
+
+      function playChime(type) {
+        if (!sfxEnabled) return;
+        const ctx = getAudioContext();
+        if (!ctx) return;
+        const now = ctx.currentTime;
+
+        if (type === 'animal') {
+          [523.25, 659.25, 783.99, 1046.5].forEach((freq, i) => {
+            const osc = ctx.createOscillator();
+            const gain = ctx.createGain();
+            osc.type = 'sine';
+            osc.frequency.setValueAtTime(freq, now + i * 0.075);
+            gain.gain.setValueAtTime(0.001, now + i * 0.075);
+            gain.gain.exponentialRampToValueAtTime(0.085, now + i * 0.075 + 0.02);
+            gain.gain.exponentialRampToValueAtTime(0.0001, now + i * 0.075 + 0.42);
+            osc.connect(gain);
+            gain.connect(ctx.destination);
+            osc.start(now + i * 0.075);
+            osc.stop(now + i * 0.075 + 0.45);
+          });
+        } else if (type === 'rare') {
+          [587.33, 739.99, 880, 1174.66, 1479.98].forEach((freq, i) => {
+            const osc = ctx.createOscillator();
+            const gain = ctx.createGain();
+            osc.type = 'triangle';
+            osc.frequency.setValueAtTime(freq, now + i * 0.07);
+            gain.gain.setValueAtTime(0.001, now + i * 0.07);
+            gain.gain.exponentialRampToValueAtTime(0.095, now + i * 0.07 + 0.025);
+            gain.gain.exponentialRampToValueAtTime(0.0001, now + i * 0.07 + 0.65);
+            osc.connect(gain);
+            gain.connect(ctx.destination);
+            osc.start(now + i * 0.07);
+            osc.stop(now + i * 0.07 + 0.7);
+          });
+        } else if (type === 'ultra') {
+          [523.25, 659.25, 783.99, 1046.5, 1318.51, 1567.98].forEach((freq, i) => {
+            const osc = ctx.createOscillator();
+            const gain = ctx.createGain();
+            osc.type = i % 2 === 0 ? 'sine' : 'triangle';
+            osc.frequency.setValueAtTime(freq, now + i * 0.065);
+            gain.gain.setValueAtTime(0.001, now + i * 0.065);
+            gain.gain.exponentialRampToValueAtTime(0.11, now + i * 0.065 + 0.03);
+            gain.gain.exponentialRampToValueAtTime(0.0001, now + i * 0.065 + 1.05);
+            osc.connect(gain);
+            gain.connect(ctx.destination);
+            osc.start(now + i * 0.065);
+            osc.stop(now + i * 0.065 + 1.1);
+          });
+        } else if (type === 'startle') {
+          const osc = ctx.createOscillator();
+          const gain = ctx.createGain();
+          osc.type = 'triangle';
+          osc.frequency.setValueAtTime(420, now);
+          osc.frequency.exponentialRampToValueAtTime(175, now + 0.22);
+          gain.gain.setValueAtTime(0.085, now);
+          gain.gain.exponentialRampToValueAtTime(0.001, now + 0.24);
+          osc.connect(gain);
+          gain.connect(ctx.destination);
+          osc.start(now);
+          osc.stop(now + 0.25);
+        } else if (type === 'timer') {
+          [880, 1108.73, 1318.51].forEach((freq, i) => {
+            const osc = ctx.createOscillator();
+            const gain = ctx.createGain();
+            osc.type = 'sine';
+            osc.frequency.setValueAtTime(freq, now + i * 0.14);
+            gain.gain.setValueAtTime(0.001, now + i * 0.14);
+            gain.gain.exponentialRampToValueAtTime(0.14, now + i * 0.14 + 0.02);
+            gain.gain.exponentialRampToValueAtTime(0.0001, now + i * 0.14 + 1.05);
+            osc.connect(gain);
+            gain.connect(ctx.destination);
+            osc.start(now + i * 0.14);
+            osc.stop(now + i * 0.14 + 1.1);
+          });
+        } else if (type === 'celebrate') {
+          [587.33, 739.99, 880, 1174.66].forEach((freq, i) => {
+            const osc = ctx.createOscillator();
+            const gain = ctx.createGain();
+            osc.type = 'triangle';
+            osc.frequency.setValueAtTime(freq, now + i * 0.06);
+            gain.gain.setValueAtTime(0.001, now + i * 0.06);
+            gain.gain.exponentialRampToValueAtTime(0.08, now + i * 0.06 + 0.02);
+            gain.gain.exponentialRampToValueAtTime(0.0001, now + i * 0.06 + 0.35);
+            osc.connect(gain);
+            gain.connect(ctx.destination);
+            osc.start(now + i * 0.06);
+            osc.stop(now + i * 0.06 + 0.38);
+          });
+        }
+      }
+
+      /* =========================================================
+         4. TOAST & FLOATING FUN FACT CARD
+         ========================================================= */
+      let toastTimer = null;
+      function showToast(text, icon = '🐾') {
+        const el = document.getElementById('safari-toast');
+        document.getElementById('safari-toast-icon').textContent = icon;
+        document.getElementById('safari-toast-text').textContent = text;
+        el.classList.remove('opacity-0', '-translate-y-2');
+        el.classList.add('opacity-100', 'translate-y-0');
+        clearTimeout(toastTimer);
+        toastTimer = setTimeout(() => {
+          el.classList.add('opacity-0', '-translate-y-2');
+          el.classList.remove('opacity-100', 'translate-y-0');
+        }, 2600);
+      }
+
+      let factTimer = null;
+      let factPinned = false;
+      const factCardEl = document.getElementById('fun-fact-card');
+      const factPinBtn = document.getElementById('btn-fact-pin');
+
+      const RARITY_STYLES = {
+        'Normal': {
+          badge: 'bg-emerald-100 text-emerald-800 border border-emerald-200',
+          slotActive: 'bg-emerald-500 border-emerald-600 text-white shadow-sm',
+          slotIdle: 'bg-emerald-50 border-emerald-200 text-emerald-400',
+          barGradient: 'from-emerald-400 to-teal-500'
+        },
+        'Uncommon': {
+          badge: 'bg-sky-100 text-sky-800 border border-sky-200',
+          slotActive: 'bg-sky-500 border-sky-600 text-white shadow-sm',
+          slotIdle: 'bg-sky-50 border-sky-200 text-sky-400',
+          barGradient: 'from-sky-400 to-blue-500'
+        },
+        'Rare': {
+          badge: 'bg-purple-100 text-purple-800 border border-purple-200',
+          slotActive: 'bg-purple-500 border-purple-600 text-white shadow-sm',
+          slotIdle: 'bg-purple-50 border-purple-200 text-purple-400',
+          barGradient: 'from-purple-500 to-fuchsia-500'
+        },
+        'Ultra Rare': {
+          badge: 'bg-amber-100 text-amber-900 border border-amber-400 shadow-[0_0_12px_rgba(245,158,11,0.45)]',
+          slotActive: 'bg-gradient-to-br from-amber-400 to-yellow-500 border-amber-600 text-white shadow-[0_0_10px_rgba(245,158,11,0.65)]',
+          slotIdle: 'bg-amber-50 border-amber-300 text-amber-400',
+          barGradient: 'from-amber-400 via-yellow-400 to-orange-500'
+        }
+      };
+
+      function showFunFact(animal, habitatMeta) {
+        const rarityStyle = RARITY_STYLES[animal.rarity] || RARITY_STYLES['Normal'];
+        document.getElementById('fact-animal-thumb').innerHTML = animal.svg;
+        document.getElementById('fact-animal-name').textContent = animal.name;
+
+        const rarityBadge = document.getElementById('fact-rarity-badge');
+        rarityBadge.textContent = animal.rarity === 'Ultra Rare' ? '★ Ultra Rare' : animal.rarity;
+        rarityBadge.className = `px-2 py-0.5 rounded-full text-[11px] font-extrabold ${rarityStyle.badge}`;
+
+        const habBadge = document.getElementById('fact-habitat-badge');
+        habBadge.textContent = habitatMeta.label;
+        habBadge.className = 'px-2 py-0.5 rounded-full text-[11px] font-bold bg-slate-100 text-slate-600';
+
+        document.getElementById('fact-animal-text').textContent = animal.fact;
+
+        factCardEl.classList.remove('hidden');
+        clearTimeout(factTimer);
+        if (!factPinned) {
+          factTimer = setTimeout(() => {
+            if (!factPinned) factCardEl.classList.add('hidden');
+          }, 8000);
+        }
+      }
+
+      factPinBtn.addEventListener('click', () => {
+        factPinned = !factPinned;
+        factPinBtn.textContent = factPinned ? '📌 Pinned' : '📌 Keep Open';
+        factPinBtn.className = factPinned
+          ? 'px-2 py-0.5 rounded-lg text-[11px] font-bold bg-emerald-600 text-white transition cursor-pointer'
+          : 'px-2 py-0.5 rounded-lg text-[11px] font-bold bg-slate-100 hover:bg-slate-200 text-slate-600 transition cursor-pointer';
+        if (factPinned) {
+          clearTimeout(factTimer);
+        } else {
+          factTimer = setTimeout(() => factCardEl.classList.add('hidden'), 6000);
+        }
+      });
+
+      document.getElementById('btn-fact-close').addEventListener('click', () => {
+        clearTimeout(factTimer);
+        factCardEl.classList.add('hidden');
+      });
+
+      /* =========================================================
+         5. FOUR HABITATS & 32 CUSTOM SVG ANIMALS (NORMAL -> ULTRA RARE)
+         ========================================================= */
+      const HABITAT_DATA = {
+        safari: {
+          label: 'Safari',
+          motion: 'land',
+          backdrop: `
+            <svg class="w-full h-full object-cover" viewBox="0 0 1440 900" preserveAspectRatio="xMidYMid slice">
+              <defs>
+                <linearGradient id="safSky" x1="0" y1="0" x2="0" y2="1">
+                  <stop offset="0%" stop-color="#60a5fa"/>
+                  <stop offset="52%" stop-color="#bae6fd"/>
+                  <stop offset="100%" stop-color="#fef08a"/>
+                </linearGradient>
+                <linearGradient id="safHill1" x1="0" y1="0" x2="0" y2="1">
+                  <stop offset="0%" stop-color="#fde047"/>
+                  <stop offset="100%" stop-color="#eab308"/>
+                </linearGradient>
+                <linearGradient id="safHill2" x1="0" y1="0" x2="0" y2="1">
+                  <stop offset="0%" stop-color="#a3e635"/>
+                  <stop offset="100%" stop-color="#65a30d"/>
+                </linearGradient>
+              </defs>
+              <rect width="1440" height="900" fill="url(#safSky)"/>
+              <g transform="translate(1190, 175)">
+                <circle r="86" fill="#fef08a" opacity="0.35"/>
+                <g class="anim-sun-spin" stroke="#fde047" stroke-width="7" stroke-linecap="round">
+                  <line x1="0" y1="-78" x2="0" y2="-98"/><line x1="0" y1="78" x2="0" y2="98"/>
+                  <line x1="-78" y1="0" x2="-98" y2="0"/><line x1="78" y1="0" x2="98" y2="0"/>
+                  <line x1="-55" y1="-55" x2="-70" y2="-70"/><line x1="55" y1="55" x2="70" y2="70"/>
+                  <line x1="55" y1="-55" x2="70" y2="-70"/><line x1="-55" y1="55" x2="-70" y2="70"/>
+                </g>
+                <circle r="54" fill="#facc15"/>
+                <circle cx="-16" cy="-6" r="4.5" fill="#92400e"/>
+                <circle cx="16" cy="-6" r="4.5" fill="#92400e"/>
+                <circle cx="-25" cy="5" r="6" fill="#fb923c" opacity="0.5"/>
+                <circle cx="25" cy="5" r="6" fill="#fb923c" opacity="0.5"/>
+                <path d="M-13,10 Q0,23 13,10" fill="none" stroke="#92400e" stroke-width="4" stroke-linecap="round"/>
+              </g>
+              <g class="anim-drift-slow" fill="#ffffff" opacity="0.92">
+                <ellipse cx="260" cy="175" rx="74" ry="28"/><circle cx="225" cy="162" r="32"/><circle cx="275" cy="152" r="38"/><circle cx="318" cy="168" r="24"/>
+              </g>
+              <g class="anim-drift-med" fill="#ffffff" opacity="0.86">
+                <ellipse cx="780" cy="215" rx="82" ry="26"/><circle cx="745" cy="202" r="30"/><circle cx="798" cy="192" r="36"/><circle cx="842" cy="208" r="22"/>
+              </g>
+              <path d="M0,560 Q360,440 720,520 T1440,485 L1440,900 L0,900 Z" fill="url(#safHill1)"/>
+              <g class="anim-sway" transform="translate(190, 560)">
+                <path d="M-10,90 L-6,0 L-44,-36 L-34,-42 L0,-10 L42,-42 L50,-34 L8,0 L12,90 Z" fill="#92400e"/>
+                <ellipse cx="0" cy="-48" rx="95" ry="26" fill="#4d7c0f"/>
+                <ellipse cx="-42" cy="-35" rx="52" ry="18" fill="#65a30d"/>
+                <ellipse cx="46" cy="-36" rx="55" ry="18" fill="#84cc16"/>
+              </g>
+              <g class="anim-sway" transform="translate(1250, 540)">
+                <path d="M-10,95 L-5,0 L-42,-36 L-32,-42 L0,-10 L40,-42 L48,-34 L8,0 L12,95 Z" fill="#92400e"/>
+                <ellipse cx="0" cy="-48" rx="90" ry="25" fill="#4d7c0f"/>
+                <ellipse cx="38" cy="-34" rx="52" ry="18" fill="#84cc16"/>
+              </g>
+              <path d="M0,645 Q420,575 880,655 T1440,620 L1440,900 L0,900 Z" fill="url(#safHill2)"/>
+              <path d="M0,745 Q460,700 940,755 T1440,725 L1440,900 L0,900 Z" fill="#eab308" opacity="0.55"/>
+              <g fill="#4d7c0f" opacity="0.65">
+                <path d="M120,820 Q112,795 102,788 Q118,800 124,820 Q130,796 142,790 Q134,804 132,820 Z"/>
+                <path d="M1300,825 Q1292,800 1282,793 Q1298,805 1304,825 Q1310,801 1322,795 Q1314,809 1312,825 Z"/>
+              </g>
+            </svg>`,
+          animals: [
+            {
+              id: 'meerkat', name: 'Meerkat', rarity: 'Normal', left: '34%', bottom: '12%', size: 88,
+              fact: 'Meerkats stand up tall on their back legs to keep watch and protect their whole family!',
+              svg: `<svg viewBox="0 0 100 120" class="w-full h-full drop-shadow-md">
+                <path d="M62,100 Q84,96 86,74" fill="none" stroke="#d6b48c" stroke-width="5" stroke-linecap="round"/>
+                <ellipse cx="50" cy="84" rx="16" ry="26" fill="#e6cba5"/>
+                <ellipse cx="50" cy="86" rx="10" ry="18" fill="#fef3c7"/>
+                <circle cx="34" cy="42" r="6" fill="#78350f"/><circle cx="66" cy="42" r="6" fill="#78350f"/>
+                <ellipse cx="50" cy="44" rx="18" ry="16" fill="#e6cba5"/>
+                <ellipse cx="42" cy="43" rx="6" ry="5" fill="#78350f"/><ellipse cx="58" cy="43" rx="6" ry="5" fill="#78350f"/>
+                <circle class="animal-eye" cx="42" cy="43" r="2.8" fill="#ffffff"/><circle class="animal-eye" cx="58" cy="43" r="2.8" fill="#ffffff"/>
+                <circle cx="42" cy="43" r="1.4" fill="#0f172a"/><circle cx="58" cy="43" r="1.4" fill="#0f172a"/>
+                <circle cx="50" cy="51" r="3" fill="#451a03"/>
+                <ellipse cx="43" cy="109" rx="6" ry="4" fill="#92400e"/><ellipse cx="57" cy="109" rx="6" ry="4" fill="#92400e"/>
+              </svg>`
+            },
+            {
+              id: 'zebra', name: 'Zebra', rarity: 'Normal', left: '72%', bottom: '20%', size: 112,
+              fact: 'Every zebra has its own special stripe pattern—just like your fingerprints!',
+              svg: `<svg viewBox="0 0 120 120" class="w-full h-full drop-shadow-md">
+                <rect x="44" y="88" width="8" height="24" rx="4" fill="#f8fafc" stroke="#1e293b" stroke-width="2"/>
+                <rect x="68" y="88" width="8" height="24" rx="4" fill="#f8fafc" stroke="#1e293b" stroke-width="2"/>
+                <ellipse cx="60" cy="80" rx="26" ry="20" fill="#ffffff" stroke="#e2e8f0" stroke-width="2"/>
+                <path d="M46,66 L50,86 M58,62 L60,86 M72,66 L68,86" stroke="#1e293b" stroke-width="4.5" stroke-linecap="round"/>
+                <ellipse cx="42" cy="30" rx="7" ry="12" transform="rotate(-18 42 30)" fill="#ffffff" stroke="#1e293b" stroke-width="2"/>
+                <ellipse cx="78" cy="30" rx="7" ry="12" transform="rotate(18 78 30)" fill="#ffffff" stroke="#1e293b" stroke-width="2"/>
+                <ellipse cx="60" cy="48" rx="22" ry="20" fill="#ffffff" stroke="#e2e8f0" stroke-width="2"/>
+                <path d="M42,40 L52,44 M78,40 L68,44 M56,28 L60,38 L64,28" stroke="#1e293b" stroke-width="4" stroke-linecap="round"/>
+                <ellipse cx="60" cy="59" rx="13" ry="8" fill="#475569"/>
+                <circle class="animal-eye" cx="50" cy="47" r="3.6" fill="#1e293b"/><circle class="animal-eye" cx="70" cy="47" r="3.6" fill="#1e293b"/>
+              </svg>`
+            },
+            {
+              id: 'giraffe', name: 'Giraffe', rarity: 'Normal', left: '61%', bottom: '24%', size: 126,
+              fact: 'A baby giraffe is already taller than a grown-up human on the very day it is born!',
+              svg: `<svg viewBox="0 0 120 140" class="w-full h-full drop-shadow-md">
+                <rect x="45" y="96" width="7" height="36" rx="3.5" fill="#eab308"/>
+                <rect x="68" y="96" width="7" height="36" rx="3.5" fill="#eab308"/>
+                <ellipse cx="60" cy="92" rx="22" ry="16" fill="#facc15"/>
+                <rect x="52" y="42" width="16" height="46" rx="8" fill="#facc15"/>
+                <circle cx="58" cy="62" r="4" fill="#b45309"/><circle cx="64" cy="76" r="3.5" fill="#b45309"/><circle cx="52" cy="90" r="4.5" fill="#b45309"/><circle cx="70" cy="92" r="4" fill="#b45309"/>
+                <line x1="52" y1="22" x2="50" y2="12" stroke="#b45309" stroke-width="3.5"/><circle cx="50" cy="11" r="4" fill="#92400e"/>
+                <line x1="68" y1="22" x2="70" y2="12" stroke="#b45309" stroke-width="3.5"/><circle cx="70" cy="11" r="4" fill="#92400e"/>
+                <ellipse cx="40" cy="30" rx="10" ry="5" transform="rotate(-20 40 30)" fill="#facc15"/>
+                <ellipse cx="80" cy="30" rx="10" ry="5" transform="rotate(20 80 30)" fill="#facc15"/>
+                <ellipse cx="60" cy="34" rx="18" ry="15" fill="#fde047"/>
+                <ellipse cx="60" cy="42" rx="11" ry="7" fill="#fef9c3"/>
+                <circle class="animal-eye" cx="52" cy="32" r="3.5" fill="#1e293b"/><circle class="animal-eye" cx="68" cy="32" r="3.5" fill="#1e293b"/>
+                <path d="M55,44 Q60,48 65,44" fill="none" stroke="#92400e" stroke-width="2" stroke-linecap="round"/>
+              </svg>`
+            },
+            {
+              id: 'baby-elephant', name: 'Baby Elephant', rarity: 'Uncommon', left: '27%', bottom: '22%', size: 122,
+              fact: 'Elephants use their long trunks like a straw to drink water and like a shower to spray themselves!',
+              svg: `<svg viewBox="0 0 130 120" class="w-full h-full drop-shadow-md">
+                <ellipse cx="28" cy="54" rx="22" ry="26" fill="#94a3b8"/>
+                <ellipse cx="28" cy="56" rx="14" ry="17" fill="#fbcfe8"/>
+                <ellipse cx="102" cy="54" rx="22" ry="26" fill="#94a3b8"/>
+                <ellipse cx="102" cy="56" rx="14" ry="17" fill="#fbcfe8"/>
+                <ellipse cx="65" cy="84" rx="30" ry="24" fill="#94a3b8"/>
+                <circle cx="65" cy="54" r="26" fill="#cbd5e1"/>
+                <path d="M60,64 Q62,88 76,84 Q82,82 80,75" fill="none" stroke="#94a3b8" stroke-width="11" stroke-linecap="round"/>
+                <circle class="animal-eye" cx="54" cy="50" r="3.8" fill="#1e293b"/><circle class="animal-eye" cx="76" cy="50" r="3.8" fill="#1e293b"/>
+                <circle cx="48" cy="58" r="4.5" fill="#f9a8d4" opacity="0.6"/><circle cx="82" cy="58" r="4.5" fill="#f9a8d4" opacity="0.6"/>
+                <ellipse cx="48" cy="105" rx="9" ry="5" fill="#64748b"/><ellipse cx="82" cy="105" rx="9" ry="5" fill="#64748b"/>
+              </svg>`
+            },
+            {
+              id: 'hippo', name: 'Hippo', rarity: 'Uncommon', left: '66%', bottom: '12%', size: 112,
+              fact: 'Hippos love staying cool in the water and make their own pink "sunscreen" to protect their skin!',
+              svg: `<svg viewBox="0 0 120 110" class="w-full h-full drop-shadow-md">
+                <ellipse cx="60" cy="76" rx="34" ry="24" fill="#a78bfa"/>
+                <circle cx="38" cy="30" r="7" fill="#8b5cf6"/><circle cx="82" cy="30" r="7" fill="#8b5cf6"/>
+                <ellipse cx="60" cy="50" rx="28" ry="22" fill="#a78bfa"/>
+                <ellipse cx="60" cy="62" rx="26" ry="16" fill="#c4b5fd"/>
+                <circle class="animal-eye" cx="48" cy="43" r="3.6" fill="#1e293b"/><circle class="animal-eye" cx="72" cy="43" r="3.6" fill="#1e293b"/>
+                <ellipse cx="50" cy="60" rx="3.5" ry="2.5" fill="#5b21b6"/><ellipse cx="70" cy="60" rx="3.5" ry="2.5" fill="#5b21b6"/>
+                <rect x="48" y="72" width="6" height="5" rx="1.5" fill="#ffffff"/><rect x="66" y="72" width="6" height="5" rx="1.5" fill="#ffffff"/>
+                <ellipse cx="44" cy="99" rx="9" ry="5" fill="#7c3aed"/><ellipse cx="76" cy="99" rx="9" ry="5" fill="#7c3aed"/>
+              </svg>`
+            },
+            {
+              id: 'lion-cub', name: 'Lion Cub', rarity: 'Rare', left: '41%', bottom: '20%', size: 108,
+              fact: 'Lion cubs love to play-fight with their brothers and sisters to practice being brave and strong!',
+              svg: `<svg viewBox="0 0 120 120" class="w-full h-full drop-shadow-md">
+                <path d="M82,88 Q106,80 104,58" fill="none" stroke="#d97706" stroke-width="5" stroke-linecap="round"/>
+                <circle cx="104" cy="56" r="7" fill="#92400e"/>
+                <ellipse cx="60" cy="86" rx="25" ry="20" fill="#f59e0b"/>
+                <ellipse cx="60" cy="89" rx="14" ry="13" fill="#fef3c7"/>
+                <circle cx="60" cy="52" r="30" fill="#b45309"/>
+                <circle cx="38" cy="34" r="9" fill="#f59e0b"/><circle cx="82" cy="34" r="9" fill="#f59e0b"/>
+                <circle cx="60" cy="54" r="22" fill="#fbbf24"/>
+                <circle class="animal-eye" cx="51" cy="50" r="3.8" fill="#1e293b"/><circle class="animal-eye" cx="69" cy="50" r="3.8" fill="#1e293b"/>
+                <circle cx="52.3" cy="48.8" r="1.3" fill="#fff"/><circle cx="70.3" cy="48.8" r="1.3" fill="#fff"/>
+                <polygon points="55,56 65,56 60,61" fill="#78350f"/>
+                <path d="M54,63 Q60,68 66,63" fill="none" stroke="#78350f" stroke-width="2.2" stroke-linecap="round"/>
+                <ellipse cx="47" cy="105" rx="7" ry="4.5" fill="#d97706"/><ellipse cx="73" cy="105" rx="7" ry="4.5" fill="#d97706"/>
+              </svg>`
+            },
+            {
+              id: 'cheetah', name: 'Cheetah', rarity: 'Rare', left: '21%', bottom: '15%', size: 104,
+              fact: 'Cheetahs are the fastest land animals in the world, and they chirp like birds instead of roaring!',
+              svg: `<svg viewBox="0 0 120 120" class="w-full h-full drop-shadow-md">
+                <path d="M80,86 Q110,78 106,52" fill="none" stroke="#fbbf24" stroke-width="6" stroke-linecap="round"/>
+                <ellipse cx="60" cy="84" rx="24" ry="20" fill="#fbbf24"/>
+                <circle cx="48" cy="80" r="3" fill="#451a03"/><circle cx="62" cy="76" r="3" fill="#451a03"/><circle cx="72" cy="84" r="3" fill="#451a03"/><circle cx="55" cy="90" r="2.8" fill="#451a03"/>
+                <circle cx="40" cy="34" r="8" fill="#f59e0b"/><circle cx="80" cy="34" r="8" fill="#f59e0b"/>
+                <ellipse cx="60" cy="52" rx="23" ry="20" fill="#fcd34d"/>
+                <path d="M50,52 L48,64 M70,52 L72,64" stroke="#451a03" stroke-width="2.5" stroke-linecap="round"/>
+                <circle class="animal-eye" cx="50" cy="49" r="3.6" fill="#1e293b"/><circle class="animal-eye" cx="70" cy="49" r="3.6" fill="#1e293b"/>
+                <polygon points="56,57 64,57 60,62" fill="#451a03"/>
+                <ellipse cx="48" cy="104" rx="7" ry="4.5" fill="#d97706"/><ellipse cx="72" cy="104" rx="7" ry="4.5" fill="#d97706"/>
+              </svg>`
+            },
+            {
+              id: 'white-lion', name: 'White Lion', rarity: 'Ultra Rare', left: '51%', bottom: '17%', size: 124,
+              fact: 'White lions are super rare! Their snowy-white fur comes from a special rare gene, and only a tiny number live in the wild!',
+              svg: `<svg viewBox="0 0 120 120" class="w-full h-full drop-shadow-lg">
+                <path d="M84,88 Q108,80 106,56" fill="none" stroke="#e2e8f0" stroke-width="5.5" stroke-linecap="round"/>
+                <circle cx="106" cy="54" r="7.5" fill="#cbd5e1"/>
+                <ellipse cx="60" cy="86" rx="26" ry="20" fill="#f8fafc" stroke="#e2e8f0" stroke-width="2"/>
+                <circle cx="60" cy="51" r="32" fill="#fef9c3" stroke="#fde047" stroke-width="2"/>
+                <circle cx="38" cy="32" r="9" fill="#f8fafc"/><circle cx="82" cy="32" r="9" fill="#f8fafc"/>
+                <circle cx="60" cy="53" r="22" fill="#ffffff"/>
+                <circle class="animal-eye" cx="51" cy="49" r="3.8" fill="#0284c7"/><circle class="animal-eye" cx="69" cy="49" r="3.8" fill="#0284c7"/>
+                <circle cx="52.2" cy="47.8" r="1.3" fill="#fff"/><circle cx="70.2" cy="47.8" r="1.3" fill="#fff"/>
+                <polygon points="55,56 65,56 60,61" fill="#f472b6"/>
+                <path d="M54,63 Q60,68 66,63" fill="none" stroke="#64748b" stroke-width="2.2" stroke-linecap="round"/>
+                <ellipse cx="47" cy="105" rx="7.5" ry="4.5" fill="#e2e8f0"/><ellipse cx="73" cy="105" rx="7.5" ry="4.5" fill="#e2e8f0"/>
+              </svg>`
+            }
+          ]
+        },
+
+        sea: {
+          label: 'Sea',
+          motion: 'swim',
+          backdrop: `
+            <svg class="w-full h-full object-cover" viewBox="0 0 1440 900" preserveAspectRatio="xMidYMid slice">
+              <defs>
+                <linearGradient id="seaWater" x1="0" y1="0" x2="0" y2="1">
+                  <stop offset="0%" stop-color="#38bdf8"/>
+                  <stop offset="48%" stop-color="#0ea5e9"/>
+                  <stop offset="100%" stop-color="#0369a1"/>
+                </linearGradient>
+                <linearGradient id="seaSand" x1="0" y1="0" x2="0" y2="1">
+                  <stop offset="0%" stop-color="#fde68a"/>
+                  <stop offset="100%" stop-color="#f59e0b"/>
+                </linearGradient>
+              </defs>
+              <rect width="1440" height="900" fill="url(#seaWater)"/>
+              <g class="anim-ray" fill="#e0f2fe">
+                <polygon points="220,0 380,0 540,900 320,900"/>
+                <polygon points="640,0 820,0 1020,900 780,900"/>
+                <polygon points="1060,0 1190,0 1350,900 1160,900"/>
+              </g>
+              <g fill="#e0f2fe" stroke="#ffffff" stroke-width="2" opacity="0.7">
+                <circle class="anim-bubble" cx="220" cy="760" r="10"/>
+                <circle class="anim-bubble" style="animation-delay:1.8s" cx="460" cy="820" r="7"/>
+                <circle class="anim-bubble" style="animation-delay:3.2s" cx="760" cy="790" r="12"/>
+                <circle class="anim-bubble" style="animation-delay:0.9s" cx="1050" cy="810" r="8"/>
+                <circle class="anim-bubble" style="animation-delay:2.6s" cx="1240" cy="780" r="11"/>
+              </g>
+              <path d="M0,740 Q360,675 740,740 T1440,705 L1440,900 L0,900 Z" fill="url(#seaSand)"/>
+              <g transform="translate(160, 760)">
+                <path d="M0,20 C-20,-20 -55,-30 -40,-60 C-25,-80 -5,-45 -5,-25 C-5,-70 15,-95 30,-70 C40,-50 18,-25 18,-10 C38,-35 68,-35 58,-5 C50,15 20,20 0,20 Z" fill="#f472b6"/>
+                <circle cx="52" cy="18" r="24" fill="#fb923c"/>
+              </g>
+              <g transform="translate(1240, 755)">
+                <path d="M0,20 C-20,-20 -55,-30 -40,-60 C-25,-80 -5,-45 -5,-25 C-5,-70 15,-95 30,-70 C40,-50 18,-25 18,-10 C38,-35 68,-35 58,-5 C50,15 20,20 0,20 Z" fill="#a78bfa"/>
+                <circle cx="-48" cy="18" r="22" fill="#facc15"/>
+              </g>
+              <g class="anim-sway" stroke="#22c55e" stroke-width="14" stroke-linecap="round" fill="none">
+                <path d="M90,820 Q72,760 95,700 Q112,650 88,600"/>
+                <path d="M1345,820 Q1362,755 1338,695 Q1322,645 1348,590"/>
+              </g>
+            </svg>`,
+          animals: [
+            {
+              id: 'clownfish', name: 'Clownfish', rarity: 'Normal', left: '32%', bottom: '36%', size: 92,
+              fact: 'Clownfish live safely inside stinging sea anemones because they have a special slimy coat!',
+              svg: `<svg viewBox="0 0 120 90" class="w-full h-full drop-shadow-md">
+                <polygon points="26,45 6,24 12,45 6,66" fill="#f97316"/>
+                <ellipse cx="66" cy="45" rx="38" ry="24" fill="#f97316"/>
+                <path d="M50,22 Q56,45 50,68" stroke="#ffffff" stroke-width="9" fill="none"/>
+                <path d="M74,23 Q80,45 74,67" stroke="#ffffff" stroke-width="8" fill="none"/>
+                <circle class="animal-eye" cx="88" cy="41" r="4.5" fill="#1e293b"/>
+                <circle cx="89.5" cy="39.5" r="1.5" fill="#ffffff"/>
+                <path d="M92,51 Q97,54 101,50" fill="none" stroke="#7c2d12" stroke-width="2.5" stroke-linecap="round"/>
+              </svg>`
+            },
+            {
+              id: 'starfish', name: 'Starfish', rarity: 'Normal', left: '46%', bottom: '11%', size: 88,
+              fact: 'Starfish have tiny tube feet underneath their arms to walk along the sand, and they can regrow a lost arm!',
+              svg: `<svg viewBox="0 0 120 120" class="w-full h-full drop-shadow-md">
+                <polygon points="60,10 74,42 108,45 82,68 90,104 60,86 30,104 38,68 12,45 46,42" fill="#fb7185" stroke="#f43f5e" stroke-width="4" stroke-linejoin="round"/>
+                <circle cx="60" cy="32" r="3" fill="#ffe4e6"/><circle cx="85" cy="54" r="3" fill="#ffe4e6"/><circle cx="35" cy="54" r="3" fill="#ffe4e6"/>
+                <circle class="animal-eye" cx="50" cy="56" r="4" fill="#1e293b"/><circle class="animal-eye" cx="70" cy="56" r="4" fill="#1e293b"/>
+                <circle cx="51.2" cy="54.8" r="1.3" fill="#fff"/><circle cx="71.2" cy="54.8" r="1.3" fill="#fff"/>
+                <path d="M53,66 Q60,72 67,66" fill="none" stroke="#881337" stroke-width="2.6" stroke-linecap="round"/>
+              </svg>`
+            },
+            {
+              id: 'sea-turtle', name: 'Sea Turtle', rarity: 'Normal', left: '57%', bottom: '40%', size: 114,
+              fact: 'Sea turtles have strong flippers like paddles that help them glide smoothly through the ocean!',
+              svg: `<svg viewBox="0 0 130 95" class="w-full h-full drop-shadow-md">
+                <ellipse cx="48" cy="24" rx="18" ry="8" transform="rotate(-24 48 24)" fill="#4ade80"/>
+                <ellipse cx="52" cy="74" rx="20" ry="9" transform="rotate(24 52 74)" fill="#4ade80"/>
+                <circle cx="104" cy="48" r="16" fill="#4ade80"/>
+                <circle class="animal-eye" cx="109" cy="44" r="3.6" fill="#1e293b"/>
+                <path d="M106,54 Q112,58 117,53" fill="none" stroke="#166534" stroke-width="2.2" stroke-linecap="round"/>
+                <ellipse cx="58" cy="48" rx="36" ry="26" fill="#15803d"/>
+                <polygon points="58,30 74,40 70,58 46,58 42,40" fill="#22c55e" stroke="#86efac" stroke-width="2"/>
+              </svg>`
+            },
+            {
+              id: 'dolphin', name: 'Playful Dolphin', rarity: 'Uncommon', left: '42%', bottom: '56%', size: 122,
+              fact: 'Dolphins give each other special whistles—almost like calling their friends by name!',
+              svg: `<svg viewBox="0 0 140 90" class="w-full h-full drop-shadow-md">
+                <path d="M24,52 Q42,20 84,26 Q112,30 124,48 Q134,52 126,57 Q110,60 96,56 Q68,66 30,58 L12,72 L18,52 L10,36 Z" fill="#60a5fa"/>
+                <path d="M62,24 Q70,8 78,24 Z" fill="#3b82f6"/>
+                <path d="M46,54 Q76,60 104,52" fill="none" stroke="#e0f2fe" stroke-width="6" stroke-linecap="round"/>
+                <circle class="animal-eye" cx="104" cy="42" r="3.5" fill="#0f172a"/>
+                <circle cx="105.2" cy="41" r="1.2" fill="#fff"/>
+              </svg>`
+            },
+            {
+              id: 'octopus', name: 'Octopus', rarity: 'Uncommon', left: '68%', bottom: '22%', size: 108,
+              fact: 'An octopus has three hearts and eight wiggly arms that can open jars and hug rocks!',
+              svg: `<svg viewBox="0 0 120 115" class="w-full h-full drop-shadow-md">
+                <g stroke="#ec4899" stroke-width="9" stroke-linecap="round" fill="none">
+                  <path d="M36,72 Q20,90 14,82"/><path d="M46,78 Q38,104 28,102"/>
+                  <path d="M60,80 Q60,108 52,108"/><path d="M74,78 Q82,104 92,102"/>
+                  <path d="M84,72 Q100,90 106,82"/>
+                </g>
+                <circle cx="60" cy="48" r="30" fill="#f472b6"/>
+                <circle class="animal-eye" cx="48" cy="48" r="4.5" fill="#1e293b"/><circle class="animal-eye" cx="72" cy="48" r="4.5" fill="#1e293b"/>
+                <circle cx="49.5" cy="46.5" r="1.5" fill="#fff"/><circle cx="73.5" cy="46.5" r="1.5" fill="#fff"/>
+                <path d="M52,58 Q60,65 68,58" fill="none" stroke="#831843" stroke-width="2.8" stroke-linecap="round"/>
+              </svg>`
+            },
+            {
+              id: 'manta-ray', name: 'Manta Ray', rarity: 'Rare', left: '24%', bottom: '52%', size: 118,
+              fact: 'Manta rays flap their wide triangular fins like giant underwater birds and love doing somersaults to scoop up plankton!',
+              svg: `<svg viewBox="0 0 140 100" class="w-full h-full drop-shadow-md">
+                <path d="M70,76 L70,96" stroke="#1e3a8a" stroke-width="4" stroke-linecap="round"/>
+                <path d="M70,18 L130,52 Q96,66 70,78 Q44,66 10,52 Z" fill="#1d4ed8"/>
+                <path d="M70,28 L108,52 Q86,62 70,68 Q54,62 32,52 Z" fill="#38bdf8" opacity="0.45"/>
+                <path d="M56,22 Q50,8 58,10 M84,22 Q90,8 82,10" stroke="#1d4ed8" stroke-width="5" stroke-linecap="round" fill="none"/>
+                <circle class="animal-eye" cx="55" cy="34" r="3.4" fill="#ffffff"/><circle cx="55" cy="34" r="1.6" fill="#0f172a"/>
+                <circle class="animal-eye" cx="85" cy="34" r="3.4" fill="#ffffff"/><circle cx="85" cy="34" r="1.6" fill="#0f172a"/>
+              </svg>`
+            },
+            {
+              id: 'seahorse', name: 'Seahorse', rarity: 'Rare', left: '78%', bottom: '44%', size: 90,
+              fact: 'Seahorses hold onto seaweed with their curly tails so the ocean waves do not sweep them away!',
+              svg: `<svg viewBox="0 0 100 120" class="w-full h-full drop-shadow-md">
+                <path d="M52,24 C68,24 72,44 62,58 C54,70 68,84 54,102 C44,112 32,102 40,92 C46,86 52,92 48,96" fill="none" stroke="#fb923c" stroke-width="14" stroke-linecap="round"/>
+                <circle cx="52" cy="28" r="14" fill="#fb923c"/>
+                <rect x="62" y="24" width="16" height="7" rx="3.5" fill="#fb923c"/>
+                <polygon points="40,48 26,42 28,58" fill="#fdba74"/>
+                <circle class="animal-eye" cx="55" cy="25" r="3.4" fill="#1e293b"/>
+              </svg>`
+            },
+            {
+              id: 'blue-whale', name: 'Blue Whale', rarity: 'Ultra Rare', left: '61%', bottom: '61%', size: 142,
+              fact: 'The Blue Whale is the largest animal ever to live on Earth—its heart is as big as a small car, and it sings gentle songs across the sea!',
+              svg: `<svg viewBox="0 0 150 100" class="w-full h-full drop-shadow-lg">
+                <path d="M22,62 Q8,46 4,34 Q20,38 28,52 Q36,34 48,32 Q38,48 34,62 Z" fill="#1d4ed8"/>
+                <path d="M26,64 C26,30 62,16 100,22 C132,26 144,48 138,66 C132,80 104,84 68,82 C44,80 30,72 26,64 Z" fill="#2563eb"/>
+                <path d="M62,80 C90,84 124,78 136,66 C114,68 88,68 62,80 Z" fill="#dbeafe"/>
+                <path d="M98,20 Q96,6 88,4 M102,20 Q106,6 114,4" stroke="#bae6fd" stroke-width="3.5" stroke-linecap="round" fill="none"/>
+                <circle class="animal-eye" cx="114" cy="52" r="4.2" fill="#0f172a"/>
+                <circle cx="115.5" cy="50.5" r="1.4" fill="#fff"/>
+                <path d="M118,64 Q126,67 132,62" fill="none" stroke="#1e3a8a" stroke-width="2.4" stroke-linecap="round"/>
+              </svg>`
+            }
+          ]
+        },
+
+        rainforest: {
+          label: 'Rainforest',
+          motion: 'land',
+          backdrop: `
+            <svg class="w-full h-full object-cover" viewBox="0 0 1440 900" preserveAspectRatio="xMidYMid slice">
+              <defs>
+                <linearGradient id="rfSky" x1="0" y1="0" x2="0" y2="1">
+                  <stop offset="0%" stop-color="#064e3b"/>
+                  <stop offset="45%" stop-color="#0f766e"/>
+                  <stop offset="100%" stop-color="#134e4a"/>
+                </linearGradient>
+                <linearGradient id="rfSunbeam" x1="0" y1="0" x2="0.4" y2="1">
+                  <stop offset="0%" stop-color="#fef9c3" stop-opacity="0.32"/>
+                  <stop offset="100%" stop-color="#fef9c3" stop-opacity="0"/>
+                </linearGradient>
+              </defs>
+              <rect width="1440" height="900" fill="url(#rfSky)"/>
+              <path d="M0,480 Q180,380 380,450 T780,420 T1180,460 T1440,410 L1440,900 L0,900 Z" fill="#065f46" opacity="0.72"/>
+              <ellipse class="anim-mist" cx="720" cy="540" rx="820" ry="120" fill="#a7f3d0" opacity="0.18"/>
+              <g class="anim-ray">
+                <polygon points="340,0 490,0 820,900 580,900" fill="url(#rfSunbeam)"/>
+                <polygon points="780,0 910,0 1240,900 1030,900" fill="url(#rfSunbeam)"/>
+              </g>
+              <g fill="#1c1917" opacity="0.75">
+                <rect x="95" y="0" width="54" height="820"/>
+                <rect x="1290" y="0" width="62" height="830"/>
+                <rect x="330" y="0" width="26" height="680" opacity="0.45"/>
+                <rect x="1080" y="0" width="28" height="690" opacity="0.45"/>
+              </g>
+              <g stroke="#14532d" stroke-width="5" fill="none" opacity="0.75">
+                <path d="M140,80 Q420,270 720,140 Q1020,250 1300,90"/>
+                <path d="M140,180 Q320,340 480,190"/>
+              </g>
+              <path d="M0,650 Q380,585 760,655 T1440,615 L1440,900 L0,900 Z" fill="#064e3b"/>
+              <path d="M0,745 Q420,695 880,750 T1440,720 L1440,900 L0,900 Z" fill="#022c22"/>
+              <g fill="#022c22" opacity="0.88">
+                <circle cx="110" cy="40" r="130"/><circle cx="310" cy="10" r="115"/><circle cx="1320" cy="30" r="140"/><circle cx="1120" cy="5" r="115"/>
+              </g>
+              <g class="anim-sway" fill="#15803d" opacity="0.85">
+                <path d="M40,900 Q110,770 230,740 Q150,795 100,900 Z"/>
+                <path d="M1400,900 Q1320,765 1200,735 Q1285,795 1335,900 Z"/>
+              </g>
+            </svg>`,
+          animals: [
+            {
+              id: 'crimson-sunbird', name: 'Crimson Sunbird', rarity: 'Normal', left: '28%', bottom: '54%', size: 88,
+              fact: 'Its slender, down-curved bill and tubular tongue are specialised structural adaptations for sipping nectar deep inside rainforest blossoms while pollinating flowers.',
+              svg: `<svg viewBox="0 0 120 95" class="w-full h-full drop-shadow-lg">
+                <path d="M26,64 L8,78 L24,78 Z" fill="#1e3a8a"/>
+                <ellipse cx="52" cy="56" rx="22" ry="15" fill="#dc2626"/>
+                <ellipse cx="46" cy="58" rx="14" ry="8" fill="#7f1d1d"/>
+                <circle cx="72" cy="40" r="13" fill="#dc2626"/>
+                <path d="M62,32 Q72,26 82,34" fill="none" stroke="#0d9488" stroke-width="4"/>
+                <path d="M84,40 Q104,42 114,52 Q102,46 84,45 Z" fill="#1e293b"/>
+                <circle class="animal-eye" cx="76" cy="39" r="2.6" fill="#0f172a"/>
+              </svg>`
+            },
+            {
+              id: 'flying-frog', name: "Wallace's Flying Frog", rarity: 'Normal', left: '75%', bottom: '32%', size: 88,
+              fact: 'Enlarged, brightly webbed toes act like miniature parachutes, allowing it to glide more than 15 metres between rainforest trees to escape predators.',
+              svg: `<svg viewBox="0 0 115 95" class="w-full h-full drop-shadow-lg">
+                <path d="M26,72 L10,82 L22,86 L34,76 Z" fill="#facc15"/><path d="M88,72 L104,82 L92,86 L80,76 Z" fill="#facc15"/>
+                <ellipse cx="57" cy="54" rx="28" ry="20" fill="#16a34a"/>
+                <ellipse cx="57" cy="60" rx="18" ry="11" fill="#bef264"/>
+                <circle cx="44" cy="36" r="7.5" fill="#fef08a"/><circle class="animal-eye" cx="44" cy="36" r="3.5" fill="#0f172a"/>
+                <circle cx="70" cy="36" r="7.5" fill="#fef08a"/><circle class="animal-eye" cx="70" cy="36" r="3.5" fill="#0f172a"/>
+              </svg>`
+            },
+            {
+              id: 'atlas-moth', name: 'Atlas Moth', rarity: 'Normal', left: '35%', bottom: '40%', size: 96,
+              fact: 'The tips of its massive wings mimic cobra heads to deter bird predators, and adults rely solely on fat stored during their caterpillar stage.',
+              svg: `<svg viewBox="0 0 130 100" class="w-full h-full drop-shadow-lg">
+                <path d="M65,48 C42,14 10,16 14,44 C18,64 44,62 65,56 Z" fill="#b45309" stroke="#fef3c7" stroke-width="2.5"/>
+                <path d="M65,48 C88,14 120,16 116,44 C112,64 86,62 65,56 Z" fill="#b45309" stroke="#fef3c7" stroke-width="2.5"/>
+                <path d="M65,56 C44,58 26,76 38,88 C52,92 60,76 65,64 Z" fill="#92400e" stroke="#fde68a" stroke-width="2"/>
+                <path d="M65,56 C86,58 104,76 92,88 C78,92 70,76 65,64 Z" fill="#92400e" stroke="#fde68a" stroke-width="2"/>
+                <polygon points="40,42 48,38 46,48" fill="#e0f2fe"/><polygon points="90,42 82,38 84,48" fill="#e0f2fe"/>
+                <ellipse cx="65" cy="54" rx="5" ry="18" fill="#78350f"/>
+              </svg>`
+            },
+            {
+              id: 'pied-hornbill', name: 'Oriental Pied Hornbill', rarity: 'Uncommon', left: '65%', bottom: '56%', size: 114,
+              fact: 'Its lightweight hollow casque acts as a resonating chamber for canopy calls, and as a frugivore it plays a vital role in dispersing large rainforest seeds.',
+              svg: `<svg viewBox="0 0 130 110" class="w-full h-full drop-shadow-lg">
+                <path d="M24,78 L6,102 L26,100 L36,80 Z" fill="#f8fafc"/><rect x="14" y="88" width="16" height="6" fill="#0f172a"/>
+                <ellipse cx="52" cy="64" rx="28" ry="20" fill="#1c1917"/>
+                <ellipse cx="54" cy="70" rx="16" ry="10" fill="#f8fafc"/>
+                <circle cx="72" cy="44" r="14" fill="#1c1917"/>
+                <path d="M80,38 Q112,42 124,54 Q102,56 78,52 Z" fill="#fde047"/>
+                <path d="M78,38 Q92,26 108,34 Q102,40 90,41 Z" fill="#facc15" stroke="#1c1917" stroke-width="2"/>
+                <circle class="animal-eye" cx="76" cy="42" r="2.8" fill="#e0f2fe"/>
+              </svg>`
+            },
+            {
+              id: 'slow-loris', name: 'Slow Loris', rarity: 'Uncommon', left: '47%', bottom: '40%', size: 98,
+              fact: 'Enormous forward-facing eyes maximise light gathering for nocturnal foraging, and it is one of the very few primates able to produce a defensive venom.',
+              svg: `<svg viewBox="0 0 110 110" class="w-full h-full drop-shadow-lg">
+                <ellipse cx="55" cy="74" rx="22" ry="24" fill="#d6b48c"/>
+                <line x1="55" y1="50" x2="55" y2="96" stroke="#78350f" stroke-width="5"/>
+                <circle cx="55" cy="42" r="21" fill="#e7d3b7"/>
+                <ellipse cx="44" cy="42" rx="9" ry="8" fill="#78350f"/><ellipse cx="66" cy="42" rx="9" ry="8" fill="#78350f"/>
+                <circle class="animal-eye" cx="44" cy="42" r="5" fill="#1c1917"/><circle class="animal-eye" cx="66" cy="42" r="5" fill="#1c1917"/>
+                <circle cx="45.5" cy="40.5" r="1.6" fill="#fff"/><circle cx="67.5" cy="40.5" r="1.6" fill="#fff"/>
+                <polygon points="52,50 58,50 55,54" fill="#f472b6"/>
+              </svg>`
+            },
+            {
+              id: 'tapir', name: 'Malayan Tapir', rarity: 'Rare', left: '62%', bottom: '18%', size: 124,
+              fact: 'Its bold black-and-white coat is disruptive camouflage, breaking up its outline in dappled moonlight to confuse predators on the forest floor.',
+              svg: `<svg viewBox="0 0 140 100" class="w-full h-full drop-shadow-lg">
+                <rect x="34" y="68" width="11" height="24" rx="4" fill="#1c1917"/>
+                <rect x="52" y="68" width="11" height="24" rx="4" fill="#1c1917"/>
+                <rect x="86" y="66" width="11" height="26" rx="4" fill="#1c1917"/>
+                <ellipse cx="66" cy="54" rx="40" ry="24" fill="#1c1917"/>
+                <path d="M46,32 Q66,28 84,34 L82,76 Q64,80 46,74 Z" fill="#e2e8f0"/>
+                <ellipse cx="108" cy="48" rx="18" ry="14" fill="#1c1917"/>
+                <path d="M122,48 Q134,54 130,64" fill="none" stroke="#1c1917" stroke-width="8" stroke-linecap="round"/>
+                <circle cx="96" cy="34" r="5" fill="#1c1917"/><circle cx="96" cy="34" r="2" fill="#f8fafc"/>
+                <circle class="animal-eye" cx="112" cy="45" r="2.6" fill="#f8fafc"/>
+              </svg>`
+            },
+            {
+              id: 'pangolin', name: 'Sunda Pangolin', rarity: 'Rare', left: '43%', bottom: '14%', size: 114,
+              fact: 'Its overlapping keratin scales form defensive armour, while its sticky tongue—longer than its body—extracts ants and termites from crevices.',
+              svg: `<svg viewBox="0 0 140 90" class="w-full h-full drop-shadow-lg">
+                <path d="M12,68 Q34,34 78,36 Q108,38 124,58 L134,62 Q112,72 86,68 L12,72 Z" fill="#78716c"/>
+                <g stroke="#44403c" stroke-width="2.2" fill="none">
+                  <path d="M36,52 Q46,60 56,52"/><path d="M54,44 Q64,54 74,44"/><path d="M72,44 Q82,54 92,44"/>
+                  <path d="M46,62 Q56,70 66,62"/><path d="M66,60 Q76,68 86,60"/><path d="M86,58 Q96,66 106,58"/>
+                </g>
+                <circle class="animal-eye" cx="114" cy="54" r="2.5" fill="#0f172a"/>
+                <path d="M60,70 L56,82 M92,68 L96,82" stroke="#57534e" stroke-width="6" stroke-linecap="round"/>
+              </svg>`
+            },
+            {
+              id: 'clouded-leopard', name: 'Clouded Leopard', rarity: 'Ultra Rare', left: '25%', bottom: '20%', size: 132,
+              fact: 'Rotating ankle joints let this elusive apex predator climb down tree trunks headfirst, while its clouded coat provides cryptic camouflage in canopy shadows.',
+              svg: `<svg viewBox="0 0 140 95" class="w-full h-full drop-shadow-lg">
+                <path d="M26,56 Q4,42 12,24" fill="none" stroke="#d6b48c" stroke-width="8" stroke-linecap="round"/>
+                <ellipse cx="68" cy="56" rx="38" ry="20" fill="#d6b48c"/>
+                <ellipse cx="56" cy="54" rx="11" ry="8" fill="#a8825a" stroke="#451a03" stroke-width="2"/>
+                <ellipse cx="78" cy="56" rx="10" ry="7" fill="#a8825a" stroke="#451a03" stroke-width="2"/>
+                <circle cx="108" cy="46" r="16" fill="#d6b48c"/>
+                <circle cx="98" cy="32" r="5" fill="#78350f"/><circle cx="118" cy="32" r="5" fill="#78350f"/>
+                <circle class="animal-eye" cx="104" cy="44" r="3" fill="#fde047"/><circle class="animal-eye" cx="114" cy="44" r="3" fill="#fde047"/>
+                <rect x="42" y="70" width="9" height="18" rx="4" fill="#b48a60"/><rect x="86" y="70" width="9" height="18" rx="4" fill="#b48a60"/>
+              </svg>`
+            }
+          ]
+        },
+
+        mangrove: {
+          label: 'Mangrove',
+          motion: 'land',
+          backdrop: `
+            <svg class="w-full h-full object-cover" viewBox="0 0 1440 900" preserveAspectRatio="xMidYMid slice">
+              <defs>
+                <linearGradient id="mgSky" x1="0" y1="0" x2="0" y2="1">
+                  <stop offset="0%" stop-color="#334155"/>
+                  <stop offset="55%" stop-color="#64748b"/>
+                  <stop offset="100%" stop-color="#cbd5e1"/>
+                </linearGradient>
+                <linearGradient id="mgWater" x1="0" y1="0" x2="0" y2="1">
+                  <stop offset="0%" stop-color="#0f766e"/>
+                  <stop offset="55%" stop-color="#115e59"/>
+                  <stop offset="100%" stop-color="#134e4a"/>
+                </linearGradient>
+              </defs>
+              <rect width="1440" height="900" fill="url(#mgSky)"/>
+              <circle cx="720" cy="370" r="110" fill="#fef3c7" opacity="0.28"/>
+              <circle cx="720" cy="370" r="58" fill="#fef08a" opacity="0.55"/>
+              <path d="M0,450 Q260,400 540,445 T1080,425 T1440,450 L1440,560 L0,560 Z" fill="#14532d" opacity="0.72"/>
+              <rect x="0" y="510" width="1440" height="390" fill="url(#mgWater)"/>
+              <g class="anim-shimmer" stroke="#fde68a" stroke-width="3" opacity="0.35" stroke-linecap="round">
+                <line x1="560" y1="560" x2="880" y2="560"/><line x1="610" y1="600" x2="830" y2="600"/><line x1="650" y1="640" x2="790" y2="640"/>
+              </g>
+              <path d="M0,695 Q280,655 520,730 Q360,820 0,840 Z" fill="#57534e"/>
+              <path d="M1440,685 Q1160,650 920,735 Q1080,820 1440,840 Z" fill="#57534e"/>
+              <g transform="translate(155, 490)">
+                <rect x="-16" y="-110" width="32" height="190" fill="#44403c"/>
+                <circle cx="0" cy="-145" r="95" fill="#166534"/><circle cx="-65" cy="-115" r="65" fill="#15803d"/><circle cx="70" cy="-110" r="70" fill="#14532d"/>
+                <g stroke="#57534e" stroke-width="8" fill="none" stroke-linecap="round">
+                  <path d="M-8,55 Q-65,110 -85,225"/><path d="M-4,65 Q-30,130 -40,235"/>
+                  <path d="M8,55 Q65,115 95,225"/><path d="M4,70 Q35,140 50,235"/>
+                </g>
+              </g>
+              <g transform="translate(1285, 485)">
+                <rect x="-18" y="-115" width="36" height="195" fill="#44403c"/>
+                <circle cx="0" cy="-148" r="98" fill="#166534"/><circle cx="-70" cy="-112" r="68" fill="#14532d"/><circle cx="65" cy="-115" r="65" fill="#15803d"/>
+                <g stroke="#57534e" stroke-width="8" fill="none" stroke-linecap="round">
+                  <path d="M-8,55 Q-70,115 -95,230"/><path d="M-4,68 Q-35,140 -48,238"/>
+                  <path d="M8,55 Q65,115 88,230"/><path d="M4,68 Q32,140 44,238"/>
+                </g>
+              </g>
+              <g stroke="#44403c" stroke-width="4.5" stroke-linecap="round">
+                <line x1="250" y1="745" x2="250" y2="708"/><line x1="276" y1="752" x2="276" y2="718"/><line x1="305" y1="762" x2="305" y2="725"/>
+                <line x1="1140" y1="755" x2="1140" y2="718"/><line x1="1172" y1="748" x2="1172" y2="712"/><line x1="1200" y1="742" x2="1200" y2="704"/>
+              </g>
+            </svg>`,
+          animals: [
+            {
+              id: 'fiddler-crab', name: 'Fiddler Crab', rarity: 'Normal', left: '72%', bottom: '15%', size: 90,
+              fact: 'Males wave one oversized claw to signal rivals and mates, while their burrowing aerates oxygen-poor mangrove mud for surrounding roots.',
+              svg: `<svg viewBox="0 0 120 90" class="w-full h-full drop-shadow-lg">
+                <ellipse cx="64" cy="56" rx="22" ry="15" fill="#475569"/>
+                <path d="M44,54 C20,30 6,46 14,62 C22,74 44,68 48,60 Z" fill="#f97316"/>
+                <path d="M18,52 L34,54" stroke="#7c2d12" stroke-width="3"/>
+                <line x1="56" y1="42" x2="54" y2="28" stroke="#475569" stroke-width="3"/>
+                <line x1="72" y1="42" x2="74" y2="28" stroke="#475569" stroke-width="3"/>
+                <circle class="animal-eye" cx="54" cy="27" r="3.5" fill="#0f172a"/><circle class="animal-eye" cx="74" cy="27" r="3.5" fill="#0f172a"/>
+                <path d="M52,68 L44,82 M64,70 L64,84 M78,68 L88,82" stroke="#334155" stroke-width="4" stroke-linecap="round"/>
+              </svg>`
+            },
+            {
+              id: 'mudskipper', name: 'Giant Mudskipper', rarity: 'Normal', left: '29%', bottom: '16%', size: 96,
+              fact: 'An amphibious fish that traps water in enlarged gill chambers and absorbs oxygen through moist skin to hunt across exposed mudflats at low tide.',
+              svg: `<svg viewBox="0 0 130 80" class="w-full h-full drop-shadow-lg">
+                <path d="M16,52 Q48,30 98,38 Q116,42 118,54 Q96,62 46,60 L12,64 Z" fill="#78716c"/>
+                <path d="M52,36 Q66,14 82,36 Z" fill="#57534e"/>
+                <ellipse cx="92" cy="58" rx="14" ry="7" transform="rotate(20 92 58)" fill="#a8a29e"/>
+                <circle cx="102" cy="34" r="7" fill="#a8a29e"/><circle class="animal-eye" cx="103" cy="34" r="3.2" fill="#0f172a"/>
+                <circle cx="112" cy="35" r="6.5" fill="#a8a29e"/><circle class="animal-eye" cx="113" cy="35" r="3" fill="#0f172a"/>
+              </svg>`
+            },
+            {
+              id: 'striated-heron', name: 'Striated Heron', rarity: 'Normal', left: '64%', bottom: '32%', size: 118,
+              fact: 'One of the few tool-using birds, it drops small insects or twigs onto the water surface as bait to lure fish within range of its dagger-like bill.',
+              svg: `<svg viewBox="0 0 120 130" class="w-full h-full drop-shadow-lg">
+                <line x1="52" y1="90" x2="48" y2="124" stroke="#eab308" stroke-width="4"/>
+                <line x1="66" y1="90" x2="70" y2="124" stroke="#eab308" stroke-width="4"/>
+                <ellipse cx="56" cy="74" rx="24" ry="17" fill="#475569"/>
+                <path d="M68,64 Q78,46 72,30" fill="none" stroke="#64748b" stroke-width="10" stroke-linecap="round"/>
+                <circle cx="72" cy="28" r="10" fill="#334155"/>
+                <polygon points="80,26 112,30 80,34" fill="#1e293b"/>
+                <circle class="animal-eye" cx="75" cy="26" r="2.6" fill="#fef08a"/>
+              </svg>`
+            },
+            {
+              id: 'archerfish', name: 'Archerfish', rarity: 'Uncommon', left: '43%', bottom: '36%', size: 96,
+              fact: 'It adjusts for light refraction at the water\'s surface and shoots precise jets of water to knock insects off overhanging mangrove branches.',
+              svg: `<svg viewBox="0 0 130 85" class="w-full h-full drop-shadow-lg">
+                <polygon points="24,48 8,32 14,48 8,64" fill="#94a3b8"/>
+                <path d="M22,48 Q56,24 106,36 L112,42 Q76,66 22,48 Z" fill="#e2e8f0" stroke="#94a3b8" stroke-width="2"/>
+                <path d="M46,35 L48,50 M64,31 L66,48 M82,32 L84,46" stroke="#1e293b" stroke-width="6" stroke-linecap="round"/>
+                <circle class="animal-eye" cx="96" cy="40" r="3.4" fill="#0f172a"/>
+                <line x1="112" y1="36" x2="128" y2="14" stroke="#7dd3fc" stroke-width="3" stroke-dasharray="4 3"/>
+              </svg>`
+            },
+            {
+              id: 'otter', name: 'Smooth-coated Otter', rarity: 'Uncommon', left: '48%', bottom: '22%', size: 118,
+              fact: 'Streamlined bodies, webbed paws, and water-repellent dense fur allow these social apex predators to hunt fish efficiently in murky tidal waters.',
+              svg: `<svg viewBox="0 0 140 90" class="w-full h-full drop-shadow-lg">
+                <path d="M14,62 Q40,36 86,42 Q112,44 122,56 Q104,70 62,68 L10,68 Z" fill="#78350f"/>
+                <ellipse cx="106" cy="48" rx="18" ry="14" fill="#92400e"/>
+                <ellipse cx="112" cy="54" rx="10" ry="7" fill="#d6b48c"/>
+                <circle class="animal-eye" cx="108" cy="44" r="2.8" fill="#0f172a"/>
+                <circle cx="120" cy="51" r="3" fill="#1c1917"/>
+                <path d="M114,56 L128,54 M114,59 L127,61" stroke="#f5f5f4" stroke-width="1.5"/>
+              </svg>`
+            },
+            {
+              id: 'horseshoe-crab', name: 'Horseshoe Crab', rarity: 'Rare', left: '56%', bottom: '12%', size: 96,
+              fact: 'A living fossil over 450 million years old, its domed carapace shields delicate book gills that extract oxygen in shallow coastal mud.',
+              svg: `<svg viewBox="0 0 130 80" class="w-full h-full drop-shadow-lg">
+                <line x1="12" y1="54" x2="48" y2="54" stroke="#57534e" stroke-width="4" stroke-linecap="round"/>
+                <path d="M44,58 C48,22 104,20 116,58 Z" fill="#78716c" stroke="#44403c" stroke-width="2.5"/>
+                <path d="M58,56 Q80,38 104,56" fill="none" stroke="#44403c" stroke-width="2"/>
+                <circle cx="84" cy="42" r="2.2" fill="#1c1917"/>
+              </svg>`
+            },
+            {
+              id: 'crocodile', name: 'Estuarine Crocodile', rarity: 'Rare', left: '34%', bottom: '28%', size: 132,
+              fact: 'Positioned high on its skull, its eyes and nostrils stay above the waterline while its muscular tail propels it silently through brackish estuaries.',
+              svg: `<svg viewBox="0 0 155 80" class="w-full h-full drop-shadow-lg">
+                <path d="M6,56 Q44,44 96,46 L146,50 Q148,58 134,60 L96,60 Q48,62 6,62 Z" fill="#3f6212"/>
+                <path d="M36,46 L42,40 L48,46 M54,45 L60,39 L66,45 M72,45 L78,39 L84,45" fill="#365314"/>
+                <circle cx="106" cy="44" r="5" fill="#4d7c0f"/><circle class="animal-eye" cx="106" cy="44" r="2.4" fill="#fef08a"/>
+                <path d="M116,57 L120,61 L124,57 L128,61 L132,57" fill="#ffffff"/>
+              </svg>`
+            },
+            {
+              id: 'dugong', name: 'Dugong', rarity: 'Ultra Rare', left: '53%', bottom: '34%', size: 134,
+              fact: 'A critically rare marine herbivore that grazes on coastal seagrass meadows adjacent to mangroves, using sensitive facial bristles to locate seagrass in murky water.',
+              svg: `<svg viewBox="0 0 150 95" class="w-full h-full drop-shadow-lg">
+                <path d="M24,52 Q8,38 4,28 Q18,34 26,46 Q34,32 42,30 Q34,46 32,56 Z" fill="#64748b"/>
+                <path d="M28,54 C32,26 70,22 104,28 C128,32 142,48 136,64 C128,74 96,76 62,72 C42,68 30,62 28,54 Z" fill="#94a3b8"/>
+                <ellipse cx="128" cy="58" rx="14" ry="11" fill="#cbd5e1"/>
+                <ellipse cx="86" cy="68" rx="16" ry="7" transform="rotate(24 86 68)" fill="#64748b"/>
+                <circle class="animal-eye" cx="114" cy="46" r="3" fill="#0f172a"/>
+                <circle cx="128" cy="60" r="1.5" fill="#475569"/><circle cx="134" cy="60" r="1.5" fill="#475569"/>
+              </svg>`
+            }
+          ]
+        }
+      };
+
+      /* =========================================================
+         6. SHY SAFARI ENGINE (DURATION-BASED RARITY PROGRESSION)
+         ========================================================= */
+      let workMode = false;
+      let safariActive = true;
+      let demoMode = true;
+      let micActive = false;
+      let micStream = null;
+      let micAnalyser = null;
+      let micDataArray = null;
+
+      let currentNoiseLevel = 18;
+      let quietStreakMs = 0;
+      let loudDurationMs = 0;
+      const STARTLE_LIMIT_MS = 2500;
+      const spawnedAnimals = [];
+
+      const stageEl = document.getElementById('safari-stage');
+      const soundBarEl = document.getElementById('sound-level-bar');
+      const noiseBadgeEl = document.getElementById('noise-status-badge');
+      const shhhBannerEl = document.getElementById('shhh-banner');
+      const shhhBarEl = document.getElementById('shhh-countdown-bar');
+      const rippleEl = document.getElementById('noise-ripple-overlay');
+      const calmBarEl = document.getElementById('calm-progress-bar');
+      const calmLabelEl = document.getElementById('calm-countdown-label');
+      const quietStreakEl = document.getElementById('quiet-streak-display');
+      const rarityTrackerEl = document.getElementById('rarity-tracker');
+
+      function getCurrentHabitatMeta() {
+        return HABITAT_DATA[appState.habitat] || HABITAT_DATA.safari;
+      }
+
+      function formatMMSS(ms) {
+        const totalSec = Math.floor(ms / 1000);
+        const m = Math.floor(totalSec / 60);
+        const s = totalSec % 60;
+        return `${String(m).padStart(2, '0')}:${String(s).padStart(2, '0')}`;
+      }
+
+      function renderRarityTracker() {
+        const meta = getCurrentHabitatMeta();
+        rarityTrackerEl.innerHTML = meta.animals.map((animal, idx) => {
+          const unlocked = idx < spawnedAnimals.length;
+          const style = RARITY_STYLES[animal.rarity] || RARITY_STYLES['Normal'];
+          const cls = unlocked ? style.slotActive : style.slotIdle;
+          const label = animal.rarity === 'Ultra Rare' ? '★' : String(idx + 1);
+          return `<div title="#${idx + 1}: ${unlocked ? animal.name : '???'} (${animal.rarity})" class="h-6 rounded-md border flex items-center justify-center text-[10px] font-black transition-all duration-300 ${cls}">${label}</div>`;
+        }).join('');
+      }
+
+      function updateAnimalCounters() {
+        const meta = getCurrentHabitatMeta();
+        const total = meta.animals.length;
+        const txt = `${spawnedAnimals.length} / ${total}`;
+        document.getElementById('top-animal-count').textContent = txt;
+        document.getElementById('widget-animal-count').textContent = txt;
+        renderRarityTracker();
+      }
+
+      function renderHabitat(habitatKey, clearExisting = true) {
+        appState.habitat = HABITAT_DATA[habitatKey] ? habitatKey : 'safari';
+        const meta = getCurrentHabitatMeta();
+        document.getElementById('habitat-backdrop').innerHTML = meta.backdrop;
+
+        document.querySelectorAll('.top-hab-btn').forEach(btn => {
+          const active = btn.dataset.habitat === appState.habitat;
+          btn.className = active
+            ? 'top-hab-btn px-2.5 py-1.5 rounded-xl font-bold text-xs sm:text-sm transition active:scale-95 cursor-pointer bg-emerald-600 text-white shadow-sm'
+            : 'top-hab-btn px-2.5 py-1.5 rounded-xl font-bold text-xs sm:text-sm transition active:scale-95 cursor-pointer bg-slate-100/80 hover:bg-emerald-50 text-slate-700';
+        });
+
+        document.querySelectorAll('.hab-btn').forEach(btn => {
+          const active = btn.dataset.habitat === appState.habitat;
+          btn.className = active
+            ? 'hab-btn flex items-center gap-1.5 px-3 py-2 rounded-xl border text-left transition cursor-pointer bg-emerald-600 text-white border-emerald-600 shadow-sm'
+            : 'hab-btn flex items-center gap-1.5 px-3 py-2 rounded-xl border text-left transition cursor-pointer bg-white/85 text-slate-700 border-slate-200 hover:bg-emerald-50';
+        });
+
+        if (clearExisting) {
+          spawnedAnimals.length = 0;
+          stageEl.innerHTML = '';
+          quietStreakMs = 0;
+          loudDurationMs = 0;
+          calmBarEl.style.width = '0%';
+          quietStreakEl.textContent = '00:00';
+          factCardEl.classList.add('hidden');
+        }
+
+        updateAnimalCounters();
+        saveState();
+      }
+
+      function spawnNextRankedAnimal() {
+        const meta = getCurrentHabitatMeta();
+        if (spawnedAnimals.length >= meta.animals.length) return false;
+
+        const chosen = meta.animals[spawnedAnimals.length];
+        spawnedAnimals.push(chosen.id);
+
+        const wrap = document.createElement('div');
+        const enterCls = meta.motion === 'swim' ? 'animal-enter-swim' : 'animal-enter-land';
+        const idleCls = meta.motion === 'swim' ? 'animal-idle-swim' : 'animal-idle-land';
+        const isUltra = chosen.rarity === 'Ultra Rare';
+
+        wrap.className = `safari-animal-wrap ${enterCls} ${isUltra ? 'ultra-rare-animal' : ''}`;
+        wrap.dataset.animalId = chosen.id;
+        wrap.style.left = chosen.left;
+        wrap.style.bottom = chosen.bottom;
+        wrap.style.width = `${chosen.size}px`;
+        wrap.style.height = `${chosen.size}px`;
+        wrap.title = `${chosen.name} (${chosen.rarity}) — Click for a Fun Fact!`;
+
+        const sparklesHtml = isUltra
+          ? `<span class="ultra-sparkle" style="top:-10px;left:8%;animation-delay:0s;">✨</span>
+             <span class="ultra-sparkle" style="top:-14px;right:10%;animation-delay:0.6s;">⭐</span>
+             <span class="ultra-sparkle" style="bottom:14%;right:-8px;animation-delay:1.1s;">✨</span>`
+          : '';
+
+        wrap.innerHTML = `${sparklesHtml}<div class="animal-inner"><div class="${idleCls} w-full h-full">${chosen.svg}</div></div>`;
+
+        wrap.addEventListener('click', () => {
+          playChime(isUltra ? 'ultra' : chosen.rarity === 'Rare' ? 'rare' : 'animal');
+          showFunFact(chosen, meta);
+        });
+
+        stageEl.appendChild(wrap);
+        updateAnimalCounters();
+        playChime(isUltra ? 'ultra' : chosen.rarity === 'Rare' ? 'rare' : 'animal');
+        showFunFact(chosen, meta);
+        return true;
+      }
+
+      function startleAnimalsAndResetStreak() {
+        quietStreakMs = 0;
+        quietStreakEl.textContent = '00:00';
+        calmBarEl.style.width = '0%';
+        factCardEl.classList.add('hidden');
+
+        if (spawnedAnimals.length === 0) {
+          playChime('startle');
+          showToast('Too loud! Quiet streak reset — stay calm to invite animals.', '💨');
+          return;
+        }
+
+        const els = Array.from(stageEl.querySelectorAll('.safari-animal-wrap'));
+        spawnedAnimals.length = 0;
+        updateAnimalCounters();
+        playChime('startle');
+        showToast('Too loud! The animals got startled and fled — quiet streak reset!', '💨');
+
+        els.forEach((el, idx) => {
+          const bubble = document.createElement('div');
+          bubble.className = 'startle-bubble';
+          bubble.textContent = '!';
+          el.appendChild(bubble);
+          el.classList.remove('animal-enter-land', 'animal-enter-swim');
+          setTimeout(() => {
+            el.classList.add('animal-startled');
+            setTimeout(() => el.remove(), 880);
+          }, idx * 70);
+        });
+      }
+
+      function resetSafari() {
+        spawnedAnimals.length = 0;
+        stageEl.innerHTML = '';
+        quietStreakMs = 0;
+        loudDurationMs = 0;
+        quietStreakEl.textContent = '00:00';
+        calmBarEl.style.width = '0%';
+        factCardEl.classList.add('hidden');
+        updateAnimalCounters();
+        showToast('Habitat cleared — ready for a fresh quiet streak!', '🌿');
+      }
+
+      async function toggleMicrophone() {
+        const micBtn = document.getElementById('btn-mic-toggle');
+        const micBtnText = document.getElementById('mic-btn-text');
+        const micDot = document.getElementById('mic-live-dot');
+        const errBox = document.getElementById('mic-error-msg');
+        errBox.classList.add('hidden');
+
+        if (micActive) {
+          if (micStream) {
+            micStream.getTracks().forEach(t => t.stop());
+            micStream = null;
+          }
+          micAnalyser = null;
+          micActive = false;
+          micBtnText.textContent = 'Start Microphone';
+          micBtn.className = 'flex-1 flex items-center justify-center gap-1.5 py-2 px-3 rounded-xl font-bold text-xs bg-emerald-600 hover:bg-emerald-700 text-white shadow-sm transition active:scale-95 cursor-pointer';
+          micDot.className = 'w-2 h-2 rounded-full bg-slate-400';
+          setDemoMode(true);
+          return;
+        }
+
+        if (!navigator.mediaDevices || !navigator.mediaDevices.getUserMedia) {
+          errBox.textContent = 'Microphone is unavailable in this browser. Use the Noise Simulator slider below.';
+          errBox.classList.remove('hidden');
+          return;
+        }
+
+        try {
+          const ctx = getAudioContext();
+          micStream = await navigator.mediaDevices.getUserMedia({ audio: true, video: false });
+          const source = ctx.createMediaStreamSource(micStream);
+          micAnalyser = ctx.createAnalyser();
+          micAnalyser.fftSize = 512;
+          micAnalyser.smoothingTimeConstant = 0.78;
+          source.connect(micAnalyser);
+          micDataArray = new Uint8Array(micAnalyser.fftSize);
+
+          micActive = true;
+          setDemoMode(false);
+          micBtnText.textContent = 'Stop Microphone';
+          micBtn.className = 'flex-1 flex items-center justify-center gap-1.5 py-2 px-3 rounded-xl font-bold text-xs bg-rose-600 hover:bg-rose-700 text-white shadow-sm transition active:scale-95 cursor-pointer';
+          micDot.className = 'w-2 h-2 rounded-full bg-rose-500 animate-pulse';
+          showToast('Live classroom microphone active!', '🎙️');
+        } catch (err) {
+          errBox.textContent = 'Microphone access was denied or blocked. You can still use the Noise Simulator slider!';
+          errBox.classList.remove('hidden');
+          setDemoMode(true);
+        }
+      }
+
+      function setDemoMode(enabled) {
+        demoMode = enabled;
+        const btn = document.getElementById('btn-demo-toggle');
+        const simBox = document.getElementById('simulator-box');
+        btn.textContent = enabled ? 'Demo: ON' : 'Demo: OFF';
+        btn.className = enabled
+          ? 'px-3 py-2 rounded-xl font-bold text-xs bg-amber-100 text-amber-800 border border-amber-300 hover:bg-amber-200 transition cursor-pointer'
+          : 'px-3 py-2 rounded-xl font-bold text-xs bg-slate-100 text-slate-600 border border-slate-200 hover:bg-slate-200 transition cursor-pointer';
+        simBox.classList.toggle('opacity-50', !enabled);
+      }
+
+      // 50ms Quiet-Work Monitoring Loop (Duration-Based Rarity Unlocking)
+      setInterval(() => {
+        if (micActive && micAnalyser && micDataArray) {
+          micAnalyser.getByteTimeDomainData(micDataArray);
+          let sumSq = 0;
+          for (let i = 0; i < micDataArray.length; i++) {
+            const norm = (micDataArray[i] - 128) / 128;
+            sumSq += norm * norm;
+          }
+          const rms = Math.sqrt(sumSq / micDataArray.length);
+          currentNoiseLevel = Math.min(100, Math.round(rms * 280));
+        } else if (demoMode) {
+          const simVal = Number(document.getElementById('noise-sim-slider').value);
+          const jitter = Math.sin(Date.now() / 240) * 1.8;
+          currentNoiseLevel = Math.max(0, Math.min(100, simVal + jitter));
+        } else {
+          currentNoiseLevel = 0;
+        }
+
+        soundBarEl.style.width = `${currentNoiseLevel}%`;
+        const isLoud = currentNoiseLevel > appState.threshold;
+
+        if (!workMode) {
+          noiseBadgeEl.textContent = 'Work Mode OFF';
+          noiseBadgeEl.className = 'px-2 py-0.5 rounded-full text-[11px] font-bold bg-slate-200 text-slate-600';
+          calmLabelEl.textContent = 'Turn on Work to start';
+          calmBarEl.style.width = '0%';
+          shhhBannerEl.classList.add('hidden');
+          shhhBannerEl.classList.remove('flex');
+          rippleEl.classList.remove('is-loud');
+          return;
+        }
+
+        if (!safariActive) {
+          noiseBadgeEl.textContent = 'Paused';
+          noiseBadgeEl.className = 'px-2 py-0.5 rounded-full text-[11px] font-bold bg-slate-200 text-slate-600';
+          shhhBannerEl.classList.add('hidden');
+          shhhBannerEl.classList.remove('flex');
+          rippleEl.classList.remove('is-loud');
+          return;
+        }
+
+        const meta = getCurrentHabitatMeta();
+        const stepMs = appState.spawnSpeed * 1000;
+        const totalAnimals = meta.animals.length;
+
+        if (isLoud) {
+          loudDurationMs += 50;
+          noiseBadgeEl.textContent = 'Too Loud!';
+          noiseBadgeEl.className = 'px-2 py-0.5 rounded-full text-[11px] font-bold bg-rose-100 text-rose-700';
+          rippleEl.classList.add('is-loud');
+
+          shhhBannerEl.classList.remove('hidden');
+          shhhBannerEl.classList.add('flex');
+          const loudPct = Math.min(100, (loudDurationMs / STARTLE_LIMIT_MS) * 100);
+          shhhBarEl.style.width = `${loudPct}%`;
+
+          if (loudDurationMs >= STARTLE_LIMIT_MS) {
+            loudDurationMs = 0;
+            shhhBarEl.style.width = '0%';
+            startleAnimalsAndResetStreak();
+          }
+        } else {
+          loudDurationMs = Math.max(0, loudDurationMs - 100);
+          if (loudDurationMs === 0) {
+            shhhBannerEl.classList.add('hidden');
+            shhhBannerEl.classList.remove('flex');
+            rippleEl.classList.remove('is-loud');
+          }
+
+          noiseBadgeEl.textContent = 'Quiet & Calm';
+          noiseBadgeEl.className = 'px-2 py-0.5 rounded-full text-[11px] font-bold bg-emerald-100 text-emerald-700';
+
+          quietStreakMs += 50;
+          quietStreakEl.textContent = formatMMSS(quietStreakMs);
+
+          if (spawnedAnimals.length >= totalAnimals) {
+            calmBarEl.style.width = '100%';
+            calmBarEl.className = 'h-full bg-gradient-to-r from-amber-400 via-yellow-400 to-orange-500 transition-[width] duration-100 rounded-full';
+            calmLabelEl.textContent = '★ All 8 Unlocked!';
+          } else {
+            const nextAnimal = meta.animals[spawnedAnimals.length];
+            const nextTargetMs = (spawnedAnimals.length + 1) * stepMs;
+            const prevMilestoneMs = spawnedAnimals.length * stepMs;
+            const stepProgressMs = Math.max(0, quietStreakMs - prevMilestoneMs);
+            const pct = Math.min(100, (stepProgressMs / stepMs) * 100);
+            const remainSec = Math.max(1, Math.ceil((nextTargetMs - quietStreakMs) / 1000));
+            const rarityStyle = RARITY_STYLES[nextAnimal.rarity] || RARITY_STYLES['Normal'];
+
+            calmBarEl.style.width = `${pct}%`;
+            calmBarEl.className = `h-full bg-gradient-to-r ${rarityStyle.barGradient} transition-[width] duration-100 rounded-full`;
+            calmLabelEl.textContent = `Next: ${nextAnimal.rarity} (${remainSec}s)`;
+
+            if (quietStreakMs >= nextTargetMs) {
+              spawnNextRankedAnimal();
+            }
+          }
+        }
+      }, 50);
+
+      /* =========================================================
+         7. SHY SAFARI WIDGET CONTROLS
+         ========================================================= */
+      const thresholdSlider = document.getElementById('threshold-slider');
+      const thresholdValLabel = document.getElementById('threshold-val-label');
+      const thresholdMarker = document.getElementById('threshold-marker');
+
+      function applyThreshold(val) {
+        appState.threshold = Math.max(15, Math.min(85, Number(val)));
+        thresholdSlider.value = appState.threshold;
+        thresholdValLabel.textContent = `${appState.threshold}%`;
+        thresholdMarker.style.left = `${appState.threshold}%`;
+        saveState();
+      }
+      applyThreshold(appState.threshold);
+
+      thresholdSlider.addEventListener('input', (e) => applyThreshold(e.target.value));
+      document.getElementById('sound-meter-track').addEventListener('click', (e) => {
+        const rect = e.currentTarget.getBoundingClientRect();
+        const pct = Math.round(((e.clientX - rect.left) / rect.width) * 100);
+        applyThreshold(pct);
+      });
+
+      const noiseSimSlider = document.getElementById('noise-sim-slider');
+      const simValLabel = document.getElementById('sim-val-label');
+      noiseSimSlider.addEventListener('input', (e) => {
+        simValLabel.textContent = `${e.target.value}%`;
+      });
+
+      document.getElementById('btn-mic-toggle').addEventListener('click', toggleMicrophone);
+      document.getElementById('btn-demo-toggle').addEventListener('click', () => {
+        if (micActive) toggleMicrophone();
+        else setDemoMode(!demoMode);
+      });
+
+      document.getElementById('btn-sfx-toggle').addEventListener('click', (e) => {
+        sfxEnabled = !sfxEnabled;
+        e.currentTarget.textContent = sfxEnabled ? '🔊' : '🔇';
+        showToast(sfxEnabled ? 'Nature chimes enabled' : 'Sound effects muted', sfxEnabled ? '🔊' : '🔇');
+      });
+
+      function applySpawnSpeed(sec) {
+        appState.spawnSpeed = Number(sec);
+        document.querySelectorAll('.speed-btn').forEach(btn => {
+          const active = Number(btn.dataset.speed) === appState.spawnSpeed;
+          btn.className = active
+            ? 'speed-btn px-1.5 py-0.5 rounded-md text-[11px] font-bold bg-emerald-600 text-white border border-emerald-600 cursor-pointer'
+            : 'speed-btn px-1.5 py-0.5 rounded-md text-[11px] font-bold bg-white border border-slate-200 text-slate-600 hover:bg-emerald-100 cursor-pointer';
+        });
+        saveState();
+      }
+      applySpawnSpeed(appState.spawnSpeed);
+      document.querySelectorAll('.speed-btn').forEach(btn => {
+        btn.addEventListener('click', () => {
+          applySpawnSpeed(btn.dataset.speed);
+          quietStreakMs = spawnedAnimals.length * appState.spawnSpeed * 1000;
+          quietStreakEl.textContent = formatMMSS(quietStreakMs);
+        });
+      });
+
+      document.getElementById('btn-summon-animal').addEventListener('click', () => {
+        if (!workMode) {
+          showToast('Turn on the Work button first to invite animals!', '✏️');
+          return;
+        }
+        const ok = spawnNextRankedAnimal();
+        if (ok) {
+          quietStreakMs = Math.max(quietStreakMs, spawnedAnimals.length * appState.spawnSpeed * 1000);
+          quietStreakEl.textContent = formatMMSS(quietStreakMs);
+        } else {
+          showToast('All 8 habitat animals are already visiting!', '🌟');
+        }
+      });
+
+      document.getElementById('btn-safari-pause').addEventListener('click', (e) => {
+        safariActive = !safariActive;
+        e.currentTarget.textContent = safariActive ? 'Pause' : 'Resume';
+        e.currentTarget.className = safariActive
+          ? 'px-2.5 py-1.5 rounded-lg bg-slate-200 hover:bg-slate-300 text-slate-700 font-bold text-[11px] transition cursor-pointer'
+          : 'px-2.5 py-1.5 rounded-lg bg-emerald-600 hover:bg-emerald-700 text-white font-bold text-[11px] transition cursor-pointer';
+      });
+
+      document.getElementById('btn-reset-safari').addEventListener('click', resetSafari);
+
+      document.querySelectorAll('.top-hab-btn, .hab-btn').forEach(btn => {
+        btn.addEventListener('click', () => {
+          const targetHab = btn.dataset.habitat;
+          if (targetHab !== appState.habitat) {
+            renderHabitat(targetHab, true);
+            showToast(`Switched to ${HABITAT_DATA[targetHab].label}!`, '🌍');
+          }
+        });
+      });
+
+      /* =========================================================
+         8. VISUAL TIMER WIDGET
+         ========================================================= */
+      let timerTotalSec = 300;
+      let timerRemainSec = 300;
+      let timerRunning = false;
+      let timerInterval = null;
+      const RING_CIRC = 2 * Math.PI * 52;
+
+      const timerDisplayEl = document.getElementById('timer-display');
+      const timerStatusEl = document.getElementById('timer-status');
+      const timerRingEl = document.getElementById('timer-ring');
+      const timerStartBtn = document.getElementById('timer-start-btn');
+
+      function updateTimerUI() {
+        const m = Math.floor(timerRemainSec / 60);
+        const s = timerRemainSec % 60;
+        timerDisplayEl.textContent = `${String(m).padStart(2, '0')}:${String(s).padStart(2, '0')}`;
+        const ratio = timerTotalSec > 0 ? timerRemainSec / timerTotalSec : 0;
+        timerRingEl.style.strokeDashoffset = String(RING_CIRC * (1 - ratio));
+        timerRingEl.style.stroke = timerRemainSec <= 10 && timerRemainSec > 0 ? '#ef4444' : '#4f46e5';
+      }
+
+      function setTimerMinutes(mins) {
+        clearInterval(timerInterval);
+        timerRunning = false;
+        timerTotalSec = Math.max(60, mins * 60);
+        timerRemainSec = timerTotalSec;
+        timerStartBtn.textContent = 'Start';
+        timerStatusEl.textContent = 'Ready';
+        updateTimerUI();
+      }
+
+      timerStartBtn.addEventListener('click', () => {
+        if (timerRunning) {
+          clearInterval(timerInterval);
+          timerRunning = false;
+          timerStartBtn.textContent = 'Resume';
+          timerStatusEl.textContent = 'Paused';
+        } else {
+          if (timerRemainSec <= 0) timerRemainSec = timerTotalSec;
+          timerRunning = true;
+          timerStartBtn.textContent = 'Pause';
+          timerStatusEl.textContent = 'Running';
+          timerInterval = setInterval(() => {
+            timerRemainSec--;
+            updateTimerUI();
+            if (timerRemainSec <= 0) {
+              clearInterval(timerInterval);
+              timerRunning = false;
+              timerStartBtn.textContent = 'Start';
+              timerStatusEl.textContent = "Time's Up!";
+              playChime('timer');
+              showToast("Time's up! Great work, class!", '⏱️');
+            }
+          }, 1000);
+        }
+      });
+
+      document.getElementById('timer-reset-btn').addEventListener('click', () => {
+        clearInterval(timerInterval);
+        timerRunning = false;
+        timerRemainSec = timerTotalSec;
+        timerStartBtn.textContent = 'Start';
+        timerStatusEl.textContent = 'Ready';
+        updateTimerUI();
+      });
+
+      document.getElementById('timer-plus-btn').addEventListener('click', () => {
+        timerTotalSec += 60;
+        timerRemainSec += 60;
+        updateTimerUI();
+      });
+
+      document.getElementById('timer-minus-btn').addEventListener('click', () => {
+        timerRemainSec = Math.max(0, timerRemainSec - 60);
+        timerTotalSec = Math.max(60, timerTotalSec - 60);
+        updateTimerUI();
+      });
+
+      document.querySelectorAll('.timer-preset').forEach(btn => {
+        btn.addEventListener('click', () => setTimerMinutes(Number(btn.dataset.min)));
+      });
+      updateTimerUI();
+
+      /* =========================================================
+         9. INTERACTIVE CLASSROOM CALENDAR WIDGET
+         ========================================================= */
+      const todayRef = new Date();
+      let calViewYear = todayRef.getFullYear();
+      let calViewMonth = todayRef.getMonth();
+      let calSelectedKey = formatDateKey(todayRef.getFullYear(), todayRef.getMonth(), todayRef.getDate());
+
+      function formatDateKey(year, monthIndex, day) {
+        return `${year}-${String(monthIndex + 1).padStart(2, '0')}-${String(day).padStart(2, '0')}`;
+      }
+
+      function parseDateKeyToReadable(key) {
+        const [y, m, d] = key.split('-').map(Number);
+        const dt = new Date(y, m - 1, d);
+        return `${d} ${dt.toLocaleDateString('en-GB', { month: 'long' })} ${y}`;
+      }
+
+      function renderCalendarEvents() {
+        document.getElementById('cal-selected-date-label').textContent = parseDateKeyToReadable(calSelectedKey);
+        const listEl = document.getElementById('cal-events-list');
+        const notes = appState.calendarEvents[calSelectedKey] || [];
+
+        if (notes.length === 0) {
+          listEl.innerHTML = `<div class="text-[11px] text-slate-400 italic py-1">No class notes for this date yet.</div>`;
+          return;
+        }
+
+        listEl.innerHTML = '';
+        notes.forEach((noteText, idx) => {
+          const item = document.createElement('div');
+          item.className = 'flex items-center justify-between gap-2 bg-sky-50 border border-sky-200/80 rounded-lg px-2.5 py-1.5 text-xs';
+          item.innerHTML = `
+            <span class="font-semibold text-slate-800 break-words flex-1">• ${noteText.replace(/</g, '&lt;')}</span>
+            <button class="text-rose-500 hover:text-rose-700 font-bold text-xs px-1 cursor-pointer" title="Delete note">✕</button>
+          `;
+          item.querySelector('button').addEventListener('click', () => {
+            appState.calendarEvents[calSelectedKey].splice(idx, 1);
+            if (appState.calendarEvents[calSelectedKey].length === 0) {
+              delete appState.calendarEvents[calSelectedKey];
+            }
+            saveState();
+            renderCalendar();
+          });
+          listEl.appendChild(item);
+        });
+      }
+
+      function renderCalendar() {
+        const monthDate = new Date(calViewYear, calViewMonth, 1);
+        const monthTitle = monthDate.toLocaleDateString('en-GB', { month: 'long', year: 'numeric' });
+        document.getElementById('cal-month-label').textContent = monthTitle;
+
+        const firstDayOfWeek = monthDate.getDay();
+        const daysInMonth = new Date(calViewYear, calViewMonth + 1, 0).getDate();
+        const now = new Date();
+        const todayKey = formatDateKey(now.getFullYear(), now.getMonth(), now.getDate());
+
+        const gridEl = document.getElementById('cal-grid');
+        gridEl.innerHTML = '';
+
+        for (let i = 0; i < firstDayOfWeek; i++) {
+          const blank = document.createElement('div');
+          blank.className = 'h-8';
+          gridEl.appendChild(blank);
+        }
+
+        for (let d = 1; d <= daysInMonth; d++) {
+          const key = formatDateKey(calViewYear, calViewMonth, d);
+          const isToday = key === todayKey;
+          const isSelected = key === calSelectedKey;
+          const hasNotes = Array.isArray(appState.calendarEvents[key]) && appState.calendarEvents[key].length > 0;
+
+          const btn = document.createElement('button');
+          btn.type = 'button';
+          let cls = 'relative h-8 rounded-lg text-xs font-bold flex flex-col items-center justify-center transition cursor-pointer ';
+          if (isSelected) {
+            cls += 'bg-sky-600 text-white shadow-sm ring-2 ring-sky-300';
+          } else if (isToday) {
+            cls += 'bg-emerald-100 text-emerald-800 border border-emerald-400';
+          } else {
+            cls += 'bg-white/80 hover:bg-sky-50 text-slate-700';
+          }
+          btn.className = cls;
+          btn.innerHTML = `
+            <span>${d}</span>
+            ${hasNotes ? `<span class="w-1.5 h-1.5 rounded-full ${isSelected ? 'bg-amber-300' : 'bg-sky-500'} absolute bottom-0.5"></span>` : ''}
+          `;
+          btn.addEventListener('click', () => {
+            calSelectedKey = key;
+            renderCalendar();
+          });
+          gridEl.appendChild(btn);
+        }
+
+        renderCalendarEvents();
+      }
+
+      document.getElementById('btn-cal-prev').addEventListener('click', () => {
+        calViewMonth--;
+        if (calViewMonth < 0) {
+          calViewMonth = 11;
+          calViewYear--;
+        }
+        renderCalendar();
+      });
+
+      document.getElementById('btn-cal-next').addEventListener('click', () => {
+        calViewMonth++;
+        if (calViewMonth > 11) {
+          calViewMonth = 0;
+          calViewYear++;
+        }
+        renderCalendar();
+      });
+
+      document.getElementById('btn-cal-today').addEventListener('click', () => {
+        const now = new Date();
+        calViewYear = now.getFullYear();
+        calViewMonth = now.getMonth();
+        calSelectedKey = formatDateKey(now.getFullYear(), now.getMonth(), now.getDate());
+        renderCalendar();
+      });
+
+      function addCalendarNote() {
+        const input = document.getElementById('cal-event-input');
+        const val = input.value.trim();
+        if (!val) return;
+        if (!Array.isArray(appState.calendarEvents[calSelectedKey])) {
+          appState.calendarEvents[calSelectedKey] = [];
+        }
+        appState.calendarEvents[calSelectedKey].push(val);
+        input.value = '';
+        saveState();
+        renderCalendar();
+      }
+
+      document.getElementById('btn-cal-add-event').addEventListener('click', addCalendarNote);
+      document.getElementById('cal-event-input').addEventListener('keydown', (e) => {
+        if (e.key === 'Enter') addCalendarNote();
+      });
+      renderCalendar();
+
+      /* =========================================================
+         10. WORK SYMBOLS WIDGET
+         ========================================================= */
+      document.querySelectorAll('.symbol-card').forEach(card => {
+        card.addEventListener('click', () => {
+          document.querySelectorAll('.symbol-card').forEach(c => {
+            c.classList.remove('border-violet-600', 'bg-violet-100', 'scale-[1.03]', 'shadow-md');
+            c.classList.add('border-slate-200', 'bg-white/80');
+          });
+          card.classList.remove('border-slate-200', 'bg-white/80');
+          card.classList.add('border-violet-600', 'bg-violet-100', 'scale-[1.03]', 'shadow-md');
+        });
+      });
+      const defaultSymbolCard = document.querySelector('.symbol-card[data-symbol="silence"]');
+      if (defaultSymbolCard) defaultSymbolCard.click();
+
+      /* =========================================================
+         11. TRAFFIC LIGHT WIDGET
+         ========================================================= */
+      const trafficCueInput = document.getElementById('traffic-cue-input');
+
+      function applyTrafficLight(color) {
+        appState.trafficLight = color;
+        document.querySelectorAll('.traffic-bulb').forEach(bulb => {
+          const c = bulb.dataset.light;
+          const on = c === color;
+          if (c === 'red') {
+            bulb.className = on
+              ? 'traffic-bulb w-16 h-16 rounded-full bg-rose-500 border-2 border-rose-300 shadow-[0_0_28px_#f43f5e] scale-105 transition-all duration-200 cursor-pointer'
+              : 'traffic-bulb w-16 h-16 rounded-full bg-rose-950 border-2 border-rose-900 opacity-55 transition-all duration-200 cursor-pointer';
+          } else if (c === 'yellow') {
+            bulb.className = on
+              ? 'traffic-bulb w-16 h-16 rounded-full bg-amber-400 border-2 border-amber-200 shadow-[0_0_28px_#fbbf24] scale-105 transition-all duration-200 cursor-pointer'
+              : 'traffic-bulb w-16 h-16 rounded-full bg-amber-950 border-2 border-amber-900 opacity-55 transition-all duration-200 cursor-pointer';
+          } else if (c === 'green') {
+            bulb.className = on
+              ? 'traffic-bulb w-16 h-16 rounded-full bg-emerald-400 border-2 border-emerald-200 shadow-[0_0_28px_#34d399] scale-105 transition-all duration-200 cursor-pointer'
+              : 'traffic-bulb w-16 h-16 rounded-full bg-emerald-950 border-2 border-emerald-900 opacity-55 transition-all duration-200 cursor-pointer';
+          }
+        });
+        trafficCueInput.value = appState.trafficCues[color] || '';
+        saveState();
+      }
+
+      document.querySelectorAll('.traffic-bulb').forEach(b => {
+        b.addEventListener('click', () => applyTrafficLight(b.dataset.light));
+      });
+      trafficCueInput.addEventListener('input', (e) => {
+        appState.trafficCues[appState.trafficLight] = e.target.value;
+        saveState();
+      });
+      applyTrafficLight(appState.trafficLight);
+
+      /* =========================================================
+         12. CLASS INSTRUCTIONS WIDGET
+         ========================================================= */
+      const instrArea = document.getElementById('instructions-textarea');
+      instrArea.value = appState.instructions;
+      instrArea.style.fontSize = `${appState.instructionsFontSize}px`;
+
+      instrArea.addEventListener('input', () => {
+        appState.instructions = instrArea.value;
+        saveState();
+      });
+
+      document.getElementById('text-size-up').addEventListener('click', () => {
+        appState.instructionsFontSize = Math.min(30, appState.instructionsFontSize + 2);
+        instrArea.style.fontSize = `${appState.instructionsFontSize}px`;
+        saveState();
+      });
+
+      document.getElementById('text-size-down').addEventListener('click', () => {
+        appState.instructionsFontSize = Math.max(12, appState.instructionsFontSize - 2);
+        instrArea.style.fontSize = `${appState.instructionsFontSize}px`;
+        saveState();
+      });
+
+      document.getElementById('text-add-bullet').addEventListener('click', () => {
+        instrArea.value += (instrArea.value.endsWith('\n') || instrArea.value === '' ? '' : '\n') + '• ';
+        appState.instructions = instrArea.value;
+        saveState();
+        instrArea.focus();
+      });
+
+      document.getElementById('text-add-check').addEventListener('click', () => {
+        instrArea.value += (instrArea.value.endsWith('\n') || instrArea.value === '' ? '' : '\n') + '☐ ';
+        appState.instructions = instrArea.value;
+        saveState();
+        instrArea.focus();
+      });
+
+      /* =========================================================
+         13. RANDOM NAME PICKER + MULTI-CLASS ROSTER MANAGER
+         ========================================================= */
+      const classSelectorEl = document.getElementById('class-selector');
+      const rosterInputEl = document.getElementById('student-roster-input');
+      const pickedNameEl = document.getElementById('picked-name-display');
+      const remainNamesEl = document.getElementById('remaining-names-count');
+      const noRepeatsChk = document.getElementById('chk-no-repeats');
+      const savedIndicatorEl = document.getElementById('roster-saved-indicator');
+
+      const classEditInlineEl = document.getElementById('class-edit-inline');
+      const classEditInputEl = document.getElementById('class-edit-input');
+      const classDeleteInlineEl = document.getElementById('class-delete-inline');
+      let classEditMode = null;
+
+      let pickedPool = [];
+      let isSpinningNames = false;
+
+      function getActiveClass() {
+        let cls = appState.classes.find(c => c.id === appState.activeClassId);
+        if (!cls) {
+          cls = appState.classes[0];
+          appState.activeClassId = cls.id;
+        }
+        return cls;
+      }
+
+      function renderClassSelector() {
+        const active = getActiveClass();
+        classSelectorEl.innerHTML = appState.classes
+          .map(c => `<option value="${c.id}" ${c.id === active.id ? 'selected' : ''}>Class ${c.name} (${c.students.length})</option>`)
+          .join('');
+        rosterInputEl.value = active.students.join('\n');
+        resetNameRound();
+      }
+
+      function resetNameRound() {
+        const active = getActiveClass();
+        pickedPool = [...active.students];
+        remainNamesEl.textContent = `${pickedPool.length} of ${active.students.length} left in round`;
+        pickedNameEl.textContent = `Class ${active.name} Ready!`;
+      }
+
+      function saveCurrentClassRoster() {
+        const active = getActiveClass();
+        const names = rosterInputEl.value
+          .split('\n')
+          .map(s => s.trim())
+          .filter(Boolean);
+        active.students = names;
+        saveState();
+        renderClassSelector();
+        savedIndicatorEl.classList.remove('opacity-0');
+        setTimeout(() => savedIndicatorEl.classList.add('opacity-0'), 2000);
+      }
+
+      classSelectorEl.addEventListener('change', (e) => {
+        appState.activeClassId = e.target.value;
+        saveState();
+        classEditInlineEl.classList.add('hidden');
+        classDeleteInlineEl.classList.add('hidden');
+        renderClassSelector();
+      });
+
+      document.getElementById('btn-save-roster').addEventListener('click', saveCurrentClassRoster);
+      document.getElementById('btn-reset-round').addEventListener('click', resetNameRound);
+
+      document.getElementById('btn-new-class').addEventListener('click', () => {
+        classEditMode = 'new';
+        classDeleteInlineEl.classList.add('hidden');
+        classEditInputEl.value = '';
+        classEditInputEl.placeholder = 'New class name (e.g., 3A)';
+        classEditInlineEl.classList.remove('hidden');
+        classEditInputEl.focus();
+      });
+
+      document.getElementById('btn-rename-class').addEventListener('click', () => {
+        classEditMode = 'rename';
+        classDeleteInlineEl.classList.add('hidden');
+        classEditInputEl.value = getActiveClass().name;
+        classEditInlineEl.classList.remove('hidden');
+        classEditInputEl.focus();
+      });
+
+      document.getElementById('btn-class-edit-cancel').addEventListener('click', () => {
+        classEditInlineEl.classList.add('hidden');
+        classEditMode = null;
+      });
+
+      document.getElementById('btn-class-edit-ok').addEventListener('click', () => {
+        const nameVal = classEditInputEl.value.trim();
+        if (!nameVal) return;
+
+        if (classEditMode === 'new') {
+          const newId = 'cls-' + Date.now();
+          appState.classes.push({ id: newId, name: nameVal, students: [] });
+          appState.activeClassId = newId;
+          showToast(`Created Class ${nameVal}!`, '📋');
+        } else if (classEditMode === 'rename') {
+          getActiveClass().name = nameVal;
+          showToast(`Renamed class to ${nameVal}!`, '✏️');
+        }
+        classEditInlineEl.classList.add('hidden');
+        classEditMode = null;
+        saveState();
+        renderClassSelector();
+      });
+
+      document.getElementById('btn-delete-class').addEventListener('click', () => {
+        if (appState.classes.length <= 1) {
+          showToast('At least one class must remain!', '⚠️');
+          return;
+        }
+        classEditInlineEl.classList.add('hidden');
+        document.getElementById('class-delete-msg').textContent = `Delete Class ${getActiveClass().name}?`;
+        classDeleteInlineEl.classList.remove('hidden');
+      });
+
+      document.getElementById('btn-class-delete-cancel').addEventListener('click', () => {
+        classDeleteInlineEl.classList.add('hidden');
+      });
+
+      document.getElementById('btn-class-delete-confirm').addEventListener('click', () => {
+        const activeId = getActiveClass().id;
+        appState.classes = appState.classes.filter(c => c.id !== activeId);
+        appState.activeClassId = appState.classes[0].id;
+        classDeleteInlineEl.classList.add('hidden');
+        saveState();
+        renderClassSelector();
+        showToast('Class deleted.', '🗑️');
+      });
+
+      function spawnConfettiBurst(originEl) {
+        const rect = originEl.getBoundingClientRect();
+        const cx = rect.left + rect.width / 2;
+        const cy = rect.top + rect.height / 2;
+        const colors = ['#f43f5e', '#f59e0b', '#10b981', '#3b82f6', '#8b5cf6', '#ec4899'];
+
+        for (let i = 0; i < 24; i++) {
+          const p = document.createElement('div');
+          p.className = 'confetti-piece';
+          p.style.left = `${cx}px`;
+          p.style.top = `${cy}px`;
+          p.style.backgroundColor = colors[i % colors.length];
+          const angle = Math.random() * Math.PI * 2;
+          const dist = 55 + Math.random() * 115;
+          p.style.setProperty('--tx', `${Math.cos(angle) * dist}px`);
+          p.style.setProperty('--ty', `${Math.sin(angle) * dist - 25}px`);
+          p.style.setProperty('--rot', `${Math.random() * 540 - 270}deg`);
+          document.body.appendChild(p);
+          setTimeout(() => p.remove(), 1200);
+        }
+      }
+
+      document.getElementById('btn-pick-name').addEventListener('click', () => {
+        if (isSpinningNames) return;
+        const active = getActiveClass();
+        const allNames = active.students;
+        if (allNames.length === 0) {
+          pickedNameEl.textContent = 'Add students below!';
+          return;
+        }
+
+        let pool = noRepeatsChk.checked ? pickedPool : allNames;
+        if (pool.length === 0) {
+          pickedPool = [...allNames];
+          pool = pickedPool;
+        }
+
+        isSpinningNames = true;
+        let ticks = 0;
+        const spinInterval = setInterval(() => {
+          pickedNameEl.textContent = allNames[Math.floor(Math.random() * allNames.length)];
+          ticks++;
+          if (ticks >= 14) {
+            clearInterval(spinInterval);
+            const winIdx = Math.floor(Math.random() * pool.length);
+            const winner = pool[winIdx];
+            if (noRepeatsChk.checked) pickedPool.splice(winIdx, 1);
+            pickedNameEl.textContent = `🎉 ${winner}`;
+            remainNamesEl.textContent = `${pickedPool.length} of ${allNames.length} left in round`;
+            playChime('celebrate');
+            spawnConfettiBurst(pickedNameEl);
+            isSpinningNames = false;
+          }
+        }, 55);
+      });
+
+      renderClassSelector();
+
+      /* =========================================================
+         14. DICE ROLLER WIDGET
+         ========================================================= */
+      let diceCount = 2;
+      let diceValues = [3, 4];
+
+      const PIP_COORDS = {
+        1: [[50, 50]],
+        2: [[28, 28], [72, 72]],
+        3: [[28, 28], [50, 50], [72, 72]],
+        4: [[28, 28], [72, 28], [28, 72], [72, 72]],
+        5: [[28, 28], [72, 28], [50, 50], [28, 72], [72, 72]],
+        6: [[28, 25], [72, 25], [28, 50], [72, 50], [28, 75], [72, 75]]
+      };
+
+      function renderDice(rolling = false) {
+        const stage = document.getElementById('dice-stage');
+        stage.innerHTML = diceValues.map(val => {
+          const pips = (PIP_COORDS[val] || []).map(([x, y]) => `<circle cx="${x}" cy="${y}" r="9" fill="#0f172a"/>`).join('');
+          return `
+            <div class="w-16 h-16 rounded-2xl bg-white border-2 border-slate-200 shadow-md p-1 ${rolling ? 'dice-rolling' : ''}">
+              <svg viewBox="0 0 100 100" class="w-full h-full">${pips}</svg>
+            </div>`;
+        }).join('');
+        document.getElementById('dice-total').textContent = diceValues.reduce((a, b) => a + b, 0);
+      }
+
+      document.querySelectorAll('.dice-count-btn').forEach(btn => {
+        btn.addEventListener('click', () => {
+          diceCount = Number(btn.dataset.diceCount);
+          document.querySelectorAll('.dice-count-btn').forEach(b => {
+            const active = Number(b.dataset.diceCount) === diceCount;
+            b.className = active
+              ? 'dice-count-btn px-3 py-1 rounded-lg text-xs font-bold bg-teal-600 text-white cursor-pointer'
+              : 'dice-count-btn px-3 py-1 rounded-lg text-xs font-bold bg-slate-100 text-slate-700 cursor-pointer';
+          });
+          diceValues = Array.from({ length: diceCount }, () => Math.ceil(Math.random() * 6));
+          renderDice(false);
+        });
+      });
+
+      document.getElementById('btn-roll-dice').addEventListener('click', () => {
+        renderDice(true);
+        setTimeout(() => {
+          diceValues = Array.from({ length: diceCount }, () => Math.ceil(Math.random() * 6));
+          renderDice(false);
+          playChime('celebrate');
+        }, 420);
+      });
+      renderDice(false);
+
+      /* =========================================================
+         15. TEAM SCOREBOARD WIDGET
+         ========================================================= */
+      function renderScoreboard() {
+        const list = document.getElementById('scoreboard-list');
+        list.innerHTML = '';
+        appState.teams.forEach((team) => {
+          const row = document.createElement('div');
+          row.className = 'flex items-center justify-between gap-2 p-2 rounded-xl bg-white/90 border border-slate-200 shadow-sm';
+          row.innerHTML = `
+            <div class="flex items-center gap-2 min-w-0 flex-1">
+              <span class="w-7 h-7 rounded-lg flex items-center justify-center text-sm shrink-0" style="background:${team.color}22">${team.emoji}</span>
+              <input type="text" value="${team.name.replace(/"/g, '&quot;')}" class="team-name-input w-full bg-transparent font-bold text-xs sm:text-sm text-slate-800 focus:outline-none focus:bg-slate-100 rounded px-1" />
+            </div>
+            <div class="flex items-center gap-1.5 shrink-0">
+              <button class="score-minus w-7 h-7 rounded-lg bg-slate-100 hover:bg-slate-200 font-black text-slate-700 cursor-pointer">-</button>
+              <span class="w-8 text-center font-display font-black text-lg text-slate-900">${team.score}</span>
+              <button class="score-plus w-7 h-7 rounded-lg text-white font-black shadow-sm cursor-pointer" style="background:${team.color}">+</button>
+            </div>
+          `;
+
+          row.querySelector('.team-name-input').addEventListener('input', (e) => {
+            team.name = e.target.value;
+            saveState();
+          });
+
+          row.querySelector('.score-minus').addEventListener('click', () => {
+            team.score = Math.max(0, team.score - 1);
+            saveState();
+            renderScoreboard();
+          });
+
+          row.querySelector('.score-plus').addEventListener('click', () => {
+            team.score += 1;
+            saveState();
+            renderScoreboard();
+          });
+
+          list.appendChild(row);
+        });
+      }
+
+      document.getElementById('btn-add-team').addEventListener('click', () => {
+        const palette = ['#ec4899', '#14b8a6', '#f59e0b', '#6366f1', '#ef4444'];
+        const emojis = ['🦊', '🦉', '🐬', '🦀', '🦋'];
+        const i = appState.teams.length;
+        appState.teams.push({
+          name: `Team ${i + 1}`,
+          score: 0,
+          color: palette[i % palette.length],
+          emoji: emojis[i % emojis.length]
+        });
+        saveState();
+        renderScoreboard();
+      });
+
+      document.getElementById('btn-reset-scores').addEventListener('click', () => {
+        appState.teams.forEach(t => { t.score = 0; });
+        saveState();
+        renderScoreboard();
+      });
+      renderScoreboard();
+
+      /* =========================================================
+         16. MINI WHITEBOARD WIDGET
+         ========================================================= */
+      const wbCanvas = document.getElementById('wb-canvas');
+      const wbCtx = wbCanvas.getContext('2d');
+      let wbDrawing = false;
+      let wbColor = '#1e293b';
+      let wbEraser = false;
+      const wbSizes = [{ label: 'S', px: 2.5 }, { label: 'M', px: 5 }, { label: 'L', px: 10 }];
+      let wbSizeIdx = 1;
+
+      function resizeWhiteboardCanvas() {
+        const rect = wbCanvas.parentElement.getBoundingClientRect();
+        if (rect.width === 0 || rect.height === 0) return;
+        const snapshot = wbCanvas.width > 0 ? wbCanvas.toDataURL() : null;
+        wbCanvas.width = rect.width;
+        wbCanvas.height = rect.height;
+        wbCtx.lineCap = 'round';
+        wbCtx.lineJoin = 'round';
+        if (snapshot) {
+          const img = new Image();
+          img.onload = () => wbCtx.drawImage(img, 0, 0);
+          img.src = snapshot;
+        }
+      }
+
+      function getCanvasPt(e) {
+        const rect = wbCanvas.getBoundingClientRect();
+        return { x: e.clientX - rect.left, y: e.clientY - rect.top };
+      }
+
+      wbCanvas.addEventListener('pointerdown', (e) => {
+        wbDrawing = true;
+        wbCanvas.setPointerCapture(e.pointerId);
+        const pt = getCanvasPt(e);
+        wbCtx.beginPath();
+        wbCtx.moveTo(pt.x, pt.y);
+      });
+
+      wbCanvas.addEventListener('pointermove', (e) => {
+        if (!wbDrawing) return;
+        const pt = getCanvasPt(e);
+        wbCtx.strokeStyle = wbEraser ? '#ffffff' : wbColor;
+        wbCtx.lineWidth = wbEraser ? 22 : wbSizes[wbSizeIdx].px;
+        wbCtx.lineTo(pt.x, pt.y);
+        wbCtx.stroke();
+      });
+
+      const stopDrawing = () => { wbDrawing = false; };
+      wbCanvas.addEventListener('pointerup', stopDrawing);
+      wbCanvas.addEventListener('pointercancel', stopDrawing);
+
+      document.querySelectorAll('.wb-color').forEach(btn => {
+        btn.addEventListener('click', () => {
+          wbColor = btn.dataset.color;
+          wbEraser = false;
+          document.getElementById('wb-eraser-btn').classList.remove('bg-fuchsia-600', 'text-white');
+          document.querySelectorAll('.wb-color').forEach(b => b.classList.remove('ring-2', 'ring-offset-1', 'ring-slate-800'));
+          btn.classList.add('ring-2', 'ring-offset-1', 'ring-slate-800');
+        });
+      });
+
+      document.getElementById('wb-size-btn').addEventListener('click', (e) => {
+        wbSizeIdx = (wbSizeIdx + 1) % wbSizes.length;
+        e.currentTarget.textContent = `Size: ${wbSizes[wbSizeIdx].label}`;
+      });
+
+      document.getElementById('wb-eraser-btn').addEventListener('click', (e) => {
+        wbEraser = !wbEraser;
+        e.currentTarget.classList.toggle('bg-fuchsia-600', wbEraser);
+        e.currentTarget.classList.toggle('text-white', wbEraser);
+      });
+
+      document.getElementById('wb-clear-btn').addEventListener('click', () => {
+        wbCtx.clearRect(0, 0, wbCanvas.width, wbCanvas.height);
+      });
+
+      /* =========================================================
+         17. WIDGET MANAGER, DRAG-AND-DROP & BOTTOM DOCK
+         ========================================================= */
+      const WIDGET_DEFS = [
+        { id: 'safari', label: 'Shy Safari', icon: '🐾' },
+        { id: 'timer', label: 'Timer', icon: '⏱️' },
+        { id: 'calendar', label: 'Calendar', icon: '📅' },
+        { id: 'symbols', label: 'Symbols', icon: '🤫' },
+        { id: 'traffic', label: 'Traffic', icon: '🚦' },
+        { id: 'text', label: 'Notes', icon: '📝' },
+        { id: 'names', label: 'Names', icon: '🎡' },
+        { id: 'dice', label: 'Dice', icon: '🎲' },
+        { id: 'scoreboard', label: 'Scores', icon: '🏆' },
+        { id: 'whiteboard', label: 'Draw', icon: '🎨' }
+      ];
+
+      let topZIndex = 30;
+      const openWidgets = new Set();
+      const dockEl = document.getElementById('bottom-dock');
+
+      function getDefaultPosition(id) {
+        const vw = window.innerWidth;
+        const vh = window.innerHeight;
+        const map = {
+          safari: { left: 18, top: 88 },
+          timer: { left: Math.max(18, vw - 305), top: 88 },
+          calendar: { left: Math.max(18, vw - 348), top: 88 },
+          symbols: { left: Math.max(18, vw - 325), top: Math.min(vh - 300, 385) },
+          traffic: { left: Math.max(18, vw - 235), top: 96 },
+          text: { left: Math.max(18, Math.round(vw / 2 - 195)), top: 96 },
+          names: { left: Math.max(18, Math.round(vw / 2 - 180)), top: 105 },
+          dice: { left: Math.max(18, Math.round(vw / 2 - 140)), top: 120 },
+          scoreboard: { left: Math.max(18, vw - 325), top: 110 },
+          whiteboard: { left: Math.max(18, Math.round(vw / 2 - 200)), top: 110 }
+        };
+        return map[id] || { left: 40, top: 95 };
+      }
+
+      function focusWidget(el) {
+        topZIndex++;
+        el.style.zIndex = String(topZIndex);
+      }
+
+      function updateDockStates() {
+        document.querySelectorAll('.dock-btn').forEach(btn => {
+          const isOpen = openWidgets.has(btn.dataset.widget);
+          btn.className = isOpen
+            ? 'dock-btn relative flex flex-col items-center justify-center px-2.5 sm:px-3 py-1.5 rounded-xl bg-emerald-600 text-white shadow-md transition active:scale-95 shrink-0 cursor-pointer'
+            : 'dock-btn relative flex flex-col items-center justify-center px-2.5 sm:px-3 py-1.5 rounded-xl bg-transparent hover:bg-slate-100 text-slate-700 transition active:scale-95 shrink-0 cursor-pointer';
+        });
+      }
+
+      function openWidget(id, forceResetPos = false) {
+        const el = document.getElementById(`widget-${id}`);
+        if (!el) return;
+        if (!el.dataset.positioned || forceResetPos) {
+          const pos = getDefaultPosition(id);
+          el.style.left = `${pos.left}px`;
+          el.style.top = `${pos.top}px`;
+          el.dataset.positioned = 'true';
+        }
+        el.style.display = 'flex';
+        openWidgets.add(id);
+        focusWidget(el);
+        updateDockStates();
+        if (id === 'whiteboard') setTimeout(resizeWhiteboardCanvas, 40);
+      }
+
+      function closeWidget(id) {
+        const el = document.getElementById(`widget-${id}`);
+        if (!el) return;
+        el.style.display = 'none';
+        openWidgets.delete(id);
+        updateDockStates();
+      }
+
+      function toggleWidget(id) {
+        if (openWidgets.has(id)) closeWidget(id);
+        else openWidget(id);
+      }
+
+      WIDGET_DEFS.forEach(w => {
+        const btn = document.createElement('button');
+        btn.dataset.widget = w.id;
+        btn.className = 'dock-btn';
+        btn.innerHTML = `<span class="text-lg sm:text-xl leading-none">${w.icon}</span><span class="text-[10px] font-bold mt-1 whitespace-nowrap">${w.label}</span>`;
+        btn.addEventListener('click', () => toggleWidget(w.id));
+        dockEl.appendChild(btn);
+      });
+
+      document.querySelectorAll('.widget-window').forEach(win => {
+        const id = win.dataset.widget;
+        const header = win.querySelector('.widget-header');
+        const closeBtn = win.querySelector('.widget-close');
+
+        win.addEventListener('pointerdown', () => focusWidget(win));
+        if (closeBtn) {
+          closeBtn.addEventListener('click', (e) => {
+            e.stopPropagation();
+            closeWidget(id);
+          });
+        }
+
+        let dragging = false;
+        let offsetX = 0;
+        let offsetY = 0;
+
+        header.addEventListener('pointerdown', (e) => {
+          if (e.target.closest('button')) return;
+          dragging = true;
+          win.classList.add('is-dragging');
+          header.setPointerCapture(e.pointerId);
+          const rect = win.getBoundingClientRect();
+          offsetX = e.clientX - rect.left;
+          offsetY = e.clientY - rect.top;
+          focusWidget(win);
+        });
+
+        header.addEventListener('pointermove', (e) => {
+          if (!dragging) return;
+          const rect = win.getBoundingClientRect();
+          const maxL = window.innerWidth - Math.min(rect.width, 120);
+          const maxT = window.innerHeight - 60;
+          const nextL = Math.max(-rect.width + 120, Math.min(maxL, e.clientX - offsetX));
+          const nextT = Math.max(66, Math.min(maxT, e.clientY - offsetY));
+          win.style.left = `${nextL}px`;
+          win.style.top = `${nextT}px`;
+        });
+
+        const endDrag = () => {
+          dragging = false;
+          win.classList.remove('is-dragging');
+        };
+        header.addEventListener('pointerup', endDrag);
+        header.addEventListener('pointercancel', endDrag);
+      });
+
+      /* =========================================================
+         18. TOP UTILITY BUTTONS & DOCK COLLAPSE
+         ========================================================= */
+      const workModeBtn = document.getElementById('btn-work-mode');
+      const workModeLabel = document.getElementById('work-btn-label');
+
+      function setWorkMode(enabled) {
+        workMode = enabled;
+        document.body.classList.toggle('work-mode', workMode);
+
+        if (workMode) {
+          // Exit Peek mode if active so Notes is visible
+          document.body.classList.remove('peek-mode');
+          document.getElementById('peek-btn-label').textContent = 'Peek';
+
+          // Open and focus the Notes widget for typing instructions
+          openWidget('text');
+
+          workModeLabel.textContent = 'Work: ON';
+          workModeBtn.className = 'flex items-center gap-1.5 px-3 py-1.5 rounded-xl bg-indigo-600 hover:bg-indigo-700 text-white font-bold text-xs sm:text-sm shadow-md ring-2 ring-indigo-300 transition active:scale-95 cursor-pointer';
+          showToast('Work Mode ON — Stay quiet to invite animals!', '✏️');
+        } else {
+          // Clear animals and quiet streak while keeping the habitat animated
+          spawnedAnimals.length = 0;
+          stageEl.innerHTML = '';
+          quietStreakMs = 0;
+          loudDurationMs = 0;
+          quietStreakEl.textContent = '00:00';
+          calmBarEl.style.width = '0%';
+          shhhBannerEl.classList.add('hidden');
+          shhhBannerEl.classList.remove('flex');
+          rippleEl.classList.remove('is-loud');
+          factCardEl.classList.add('hidden');
+          updateAnimalCounters();
+
+          workModeLabel.textContent = 'Work';
+          workModeBtn.className = 'flex items-center gap-1.5 px-3 py-1.5 rounded-xl bg-amber-500 hover:bg-amber-600 text-white font-bold text-xs sm:text-sm shadow-sm transition active:scale-95 cursor-pointer';
+          showToast('Work Mode OFF — Habitat stays animated without animals.', '🌿');
+        }
+      }
+
+      workModeBtn.addEventListener('click', () => setWorkMode(!workMode));
+
+      document.getElementById('btn-peek-habitat').addEventListener('click', () => {
+        const isPeek = document.body.classList.toggle('peek-mode');
+        document.getElementById('peek-btn-label').textContent = isPeek ? 'Widgets' : 'Peek';
+      });
+
+      document.getElementById('btn-reset-layout').addEventListener('click', () => {
+        openWidgets.forEach(id => openWidget(id, true));
+        showToast('Widget layout reset!', '✨');
+      });
+
+      document.getElementById('btn-fullscreen').addEventListener('click', () => {
+        if (!document.fullscreenElement) {
+          document.documentElement.requestFullscreen?.().catch(() => {});
+        } else {
+          document.exitFullscreen?.().catch(() => {});
+        }
+      });
+
+      document.addEventListener('fullscreenchange', () => {
+        const isFs = !!document.fullscreenElement;
+        document.getElementById('icon-fs-enter').classList.toggle('hidden', isFs);
+        document.getElementById('icon-fs-exit').classList.toggle('hidden', !isFs);
+      });
+
+      let dockCollapsed = false;
+      document.getElementById('btn-dock-collapse').addEventListener('click', () => {
+        dockCollapsed = !dockCollapsed;
+        dockEl.classList.toggle('hidden', dockCollapsed);
+        document.getElementById('icon-dock-chevron').style.transform = dockCollapsed ? 'rotate(180deg)' : 'rotate(0deg)';
+      });
+
+      window.addEventListener('resize', () => {
+        document.querySelectorAll('.widget-window').forEach(win => {
+          if (win.style.display === 'none') return;
+          const rect = win.getBoundingClientRect();
+          if (rect.left > window.innerWidth - 100) {
+            win.style.left = `${Math.max(12, window.innerWidth - rect.width - 16)}px`;
+          }
+          if (rect.top > window.innerHeight - 80) {
+            win.style.top = `${Math.max(70, window.innerHeight - rect.height - 80)}px`;
+          }
+        });
+      });
+
+      /* =========================================================
+         19. INITIALIZE APP ON LOAD
+         ========================================================= */
+      renderHabitat(appState.habitat, true);
+      openWidget('safari', true);
+      openWidget('calendar', true);
+    })();
+  </script>
+</body>
+</html>
